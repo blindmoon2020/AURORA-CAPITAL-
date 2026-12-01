@@ -1,0 +1,168 @@
+"""The platform's HTTP surface, written so it can be tested without a socket.
+
+Two decisions shape this file.
+
+First, routing is a pure function: `handle()` takes a method, a path, a body and headers and
+returns a status, headers and a body. A real server is a thin wrapper around it. That means the
+security behaviour - auth, rate limiting, body caps, headers - is covered by ordinary tests
+instead of by hoping the socket code is right.
+
+Second, the security defaults are deny: an unknown path is 404 without echoing it back, an
+unauthenticated call to a client endpoint is 401, a body over the cap is 413 *before* parsing,
+and every response carries a fixed header set. The dashboard is served from the same origin
+with a CSP that allows no remote script, so a compromised CDN cannot become a compromised
+client account.
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from typing import Any, Dict, Optional, Tuple
+
+from aurora.saas.auth import AuthService
+from aurora.web import api
+
+MAX_BODY_BYTES = 64 * 1024
+RATE_LIMIT_CALLS = 60
+RATE_LIMIT_WINDOW = 60.0
+
+SECURITY_HEADERS: Dict[str, str] = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+    "Content-Security-Policy": ("default-src 'none'; style-src 'unsafe-inline'; "
+                                "img-src data:; connect-src 'self'; form-action 'self'; "
+                                "frame-ancestors 'none'; base-uri 'none'"),
+    "Cache-Control": "no-store",
+}
+
+PUBLIC_PATHS = {"/health", "/", "/api/questionnaire"}
+
+
+@dataclass
+class Response:
+    status: int
+    body: str
+    headers: Dict[str, str] = field(default_factory=dict)
+
+    def with_security(self) -> "Response":
+        merged = dict(SECURITY_HEADERS)
+        merged.update(self.headers)
+        return Response(self.status, self.body, merged)
+
+
+class RateLimiter:
+    """Fixed-window counter per client key. Simple, and its failure mode is refusal."""
+
+    def __init__(self, calls: int = RATE_LIMIT_CALLS, window: float = RATE_LIMIT_WINDOW,
+                 clock=time.monotonic) -> None:
+        self.calls = calls
+        self.window = window
+        self._clock = clock
+        self._buckets: Dict[str, Tuple[float, int]] = {}
+
+    def allow(self, key: str) -> bool:
+        now = self._clock()
+        start, count = self._buckets.get(key, (now, 0))
+        if now - start >= self.window:
+            self._buckets[key] = (now, 1)
+            return True
+        if count >= self.calls:
+            return False
+        self._buckets[key] = (start, count + 1)
+        return True
+
+
+def _json(status: int, payload: Dict[str, Any]) -> Response:
+    return Response(status, json.dumps(payload, ensure_ascii=False),
+                    {"Content-Type": "application/json; charset=utf-8"})
+
+
+def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, str]] = None,
+           auth: Optional[AuthService] = None,
+           limiter: Optional[RateLimiter] = None,
+           client: str = "127.0.0.1") -> Response:
+    headers = {k.lower(): v for k, v in (headers or {}).items()}
+    if limiter is not None and not limiter.allow(client):
+        return _json(429, {"error": "تعداد درخواست بیش از حد مجاز است"}).with_security()
+
+    if len(body.encode("utf-8")) > MAX_BODY_BYTES:
+        return _json(413, {"error": "حجم درخواست بیش از حد مجاز است"}).with_security()
+
+    if method == "GET" and path == "/health":
+        return _json(200, api.health()).with_security()
+
+    if method == "GET" and path == "/":
+        from aurora.web.dashboard import render
+        return Response(200, render(), {"Content-Type": "text/html; charset=utf-8"}).with_security()
+
+    if path not in PUBLIC_PATHS:
+        token = headers.get("authorization", "")
+        if token.lower().startswith("bearer "):
+            token = token[7:]
+        if auth is None:
+            return _json(401, {"error": "احراز هویت لازم است"}).with_security()
+        try:
+            auth.authenticate(token)
+        except PermissionError:
+            return _json(401, {"error": "نشست نامعتبر یا منقضی است"}).with_security()
+
+    if method == "GET" and path == "/api/questionnaire":
+        return _json(200, api.questionnaire()).with_security()
+
+    if method == "GET" and path.startswith("/api/venue/"):
+        symbol = path.rsplit("/", 1)[-1]
+        try:
+            return _json(200, api.venue_status(symbol)).with_security()
+        except Exception as exc:                      # unknown symbol must not leak a traceback
+            return _json(400, {"error": str(exc)}).with_security()
+
+    if method == "POST" and path in ("/api/onboard", "/api/rebalance"):
+        try:
+            payload = json.loads(body or "{}")
+        except json.JSONDecodeError:
+            return _json(400, {"error": "بدنه درخواست JSON معتبر نیست"}).with_security()
+        if not isinstance(payload, dict):
+            return _json(400, {"error": "بدنه درخواست باید شیء JSON باشد"}).with_security()
+        try:
+            result = api.onboard(payload) if path.endswith("onboard") else api.rebalance(payload)
+            return _json(200, result).with_security()
+        except (ValueError, KeyError) as exc:
+            return _json(400, {"error": str(exc)}).with_security()
+
+    return _json(404, {"error": "مسیر یافت نشد"}).with_security()
+
+
+def serve(host: str = "127.0.0.1", port: int = 8000, auth: Optional[AuthService] = None) -> None:
+    """Blocking stdlib server. Kept deliberately thin: all decisions live in handle()."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    limiter = RateLimiter()
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "AURORA"
+        sys_version = ""
+
+        def _dispatch(self) -> None:                       # noqa: N802 (stdlib naming)
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(min(length, MAX_BODY_BYTES)) if length else b""
+            response = handle(self.command, self.path, raw.decode("utf-8", "replace"),
+                              dict(self.headers), auth, limiter,
+                              client=self.client_address[0])
+            payload = response.body.encode("utf-8")
+            self.send_response(response.status)
+            for key, value in response.headers.items():
+                self.send_header(key, value)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        do_GET = _dispatch
+        do_POST = _dispatch
+
+        def log_message(self, fmt: str, *args: Any) -> None:
+            return                                        # no client data in stdout logs
+
+    ThreadingHTTPServer((host, port), Handler).serve_forever()
