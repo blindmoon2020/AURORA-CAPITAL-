@@ -81,3 +81,23 @@ class WeeklyDriftTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FetchUnwrapTests(unittest.TestCase):
+    def test_the_script_unwraps_candles_from_the_fetch_meta_tuple(self):
+        """The first live run reported '2 candles' for every symbol: it was counting the
+        (candles, meta) tuple. This test locks that bug shut."""
+        import importlib.util
+        import sys
+        from unittest import mock
+
+        spec = importlib.util.spec_from_file_location("weekly_drift_script", "scripts/weekly_drift.py")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["weekly_drift_script"] = mod
+        spec.loader.exec_module(mod)
+
+        payload = candles(300)
+        with mock.patch("aurora.data.yahoo.fetch_yahoo", return_value=(payload, {"source": "yahoo"})):
+            out = mod._fetch("SPY")
+        self.assertIsInstance(out, list)
+        self.assertEqual(len(out), len(payload))

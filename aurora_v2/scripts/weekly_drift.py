@@ -25,7 +25,10 @@ DEFAULT_SYMBOLS = ["SPY", "GLD", "TLT", "EURUSD=X", "BTC-USD"]
 
 
 def _fetch(symbol: str):
-    return yahoo.fetch_yahoo(symbol, interval="1d", range_="2y")
+    # fetch_yahoo returns (candles, meta); the drift code wants candles only. Passing the
+    # tuple straight through is how the first live run reported "2 candles" for every symbol.
+    candles, _meta = yahoo.fetch_yahoo(symbol, interval="1d", range_="2y")
+    return candles
 
 
 def main(argv=None) -> int:
