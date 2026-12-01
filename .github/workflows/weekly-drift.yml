@@ -1,0 +1,51 @@
+name: weekly-drift
+
+# The monitoring has to run when nobody is watching, otherwise it is a feature nobody uses.
+# Every Monday 06:00 UTC the drift check runs on live data and commits its report. A drift
+# alert is information for a human: the job succeeds either way, and only a broken run fails.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aurora_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run the weekly drift check on live data
+        env:
+          AURORA_PRICE_SOURCE: yahoo
+        run: |
+          python3 scripts/weekly_drift.py \
+            --symbols "SPY,GLD,TLT,EURUSD=X,BTC-USD" \
+            --baseline journal/drift_baseline.json \
+            --out journal
+
+      - name: Commit the report
+        run: |
+          git config user.email "aurora-bot@users.noreply.github.com"
+          git config user.name "AURORA bot"
+          git add journal/drift_baseline.json journal/drift_latest.json journal/drift_*.md || true
+          git diff --staged --quiet || git commit -m "weekly drift report $(date -u +%G-W%V)"
+          git push || true
+
+      - name: Upload the report as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-drift
+          path: aurora_v2/journal/drift_*.md
+          if-no-files-found: warn

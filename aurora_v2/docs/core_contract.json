@@ -111,6 +111,13 @@
   "staleness": "(last_ts: 'int', now_ts: 'int', max_days: 'int' = 3) -> 'Optional[Alert]'",
   "weekly_report": "(week: 'str', reference: 'Optional[Dict[str, Sequence[float]]]' = None, live: 'Optional[Dict[str, Sequence[float]]]' = None, baseline_metrics: 'Optional[Dict[str, float]]' = None, recent_metrics: 'Optional[Dict[str, float]]' = None, last_data_ts: 'Optional[int]' = None, now_ts: 'Optional[int]' = None, subject: 'str' = 'model') -> 'DriftReport'"
  },
+ "aurora.monitoring.weekly": {
+  "features_from_candles": "(candles: 'Sequence') -> 'Dict[str, List[float]]'",
+  "load_baseline": "(path: 'str | Path') -> 'Dict[str, Dict[str, List[float]]]'",
+  "render": "(report: 'Dict[str, object]') -> 'str'",
+  "run_weekly": "(symbols: 'Iterable[str]', fetch: 'Callable[[str], Sequence]', baseline_path: 'str | Path' = 'journal/drift_baseline.json', now: 'Optional[datetime]' = None, min_obs: 'int' = 250) -> 'Dict[str, object]'",
+  "save_baseline": "(path: 'str | Path', baseline: 'Dict[str, Dict[str, List[float]]]') -> 'Path'"
+ },
  "aurora.portfolio.brakes": {
   "OverlayDecision": "class",
   "apply_overlay": "(weights: Dict[str, float], decision: aurora.portfolio.brakes.OverlayDecision) -> Dict[str, float]",

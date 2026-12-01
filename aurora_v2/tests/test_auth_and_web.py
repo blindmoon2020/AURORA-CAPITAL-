@@ -1,3 +1,4 @@
+import json
 import time
 import unittest
 
@@ -158,3 +159,47 @@ class RoutingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LoginRouteTests(unittest.TestCase):
+    def _service(self):
+        from aurora.saas.auth import AuthService
+        svc = AuthService()
+        svc.register("aziz", "correct horse battery")
+        return svc
+
+    def test_login_returns_a_bearer_token(self):
+        from aurora.web import app as web
+        svc = self._service()
+        res = web.handle("POST", "/api/login",
+                         body='{"user_id": "aziz", "password": "correct horse battery"}',
+                         auth=svc)
+        self.assertEqual(res.status, 200)
+        self.assertIn("token", json.loads(res.body))
+
+    def test_wrong_password_is_401_and_says_nothing_useful(self):
+        from aurora.web import app as web
+        svc = self._service()
+        res = web.handle("POST", "/api/login", body='{"user_id": "aziz", "password": "nope"}',
+                         auth=svc)
+        self.assertEqual(res.status, 401)
+        self.assertNotIn("aziz", res.body)
+
+    def test_a_valid_token_opens_a_protected_route_and_logout_closes_it(self):
+        from aurora.web import app as web
+        svc = self._service()
+        token = json.loads(web.handle("POST", "/api/login",
+                                      body='{"user_id": "aziz", "password": "correct horse battery"}',
+                                      auth=svc).body)["token"]
+        headers = {"authorization": f"Bearer {token}"}
+        self.assertEqual(web.handle("GET", "/api/model-cards", headers=headers, auth=svc).status, 200)
+        web.handle("POST", "/api/logout", headers=headers, auth=svc)
+        self.assertEqual(web.handle("GET", "/api/model-cards", headers=headers, auth=svc).status, 401)
+
+    def test_login_is_rate_limited_like_everything_else(self):
+        from aurora.web import app as web
+        svc = self._service()
+        limiter = web.RateLimiter(calls=2, window=60)
+        codes = [web.handle("POST", "/api/login", body='{"user_id":"x","password":"y"}',
+                            auth=svc, limiter=limiter).status for _ in range(4)]
+        self.assertIn(429, codes)

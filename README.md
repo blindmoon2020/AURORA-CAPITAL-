@@ -1,58 +1,167 @@
 # AURORA
 
-A financial decision platform under construction: it ingests market, macro and
-fundamental data, decides what to buy and what to sell, and records why.
+**پلتفرم تصمیم‌گیری مالی و سرمایه‌گذاری** — داده بازار و ماکرو و بنیادی را می‌خواند،
+می‌گوید چه چیزی بخر، چه چیزی بفروش، و **چرا**. هر عدد قابل ردیابی است و هر ادعا با آزمون
+سنجیده می‌شود.
 
-**Read this first:** the working system lives in [`aurora_v2/`](aurora_v2/README.md).
-The whole old repository now sits in [`legacy/`](legacy/): `ARCHIVE/`, `src/`,
-`src_LEGACY_ARCHIVE/`, `tests_LIDOMA_ARCHIVE/`, the `00_CORE`…`16_TEST_ARCHITECTURE`
-phase folders and the `*.docx` specifications. It is **frozen reference**, built by
-no test, imported by no module. Moved, not deleted, so nothing is lost and the root
-of the repository is readable again. They are not built, tested or maintained. See
-[`aurora_v2/docs/vision/DOCS_AUDIT.md`](aurora_v2/docs/vision/DOCS_AUDIT.md).
+**ویرایش این سند:** ۲.۰ · ۱ دسامبر ۲۰۲۶ · شاخه کاری: `aurora-v2`
 
-## Status
+---
 
-| | |
+## ۱. چشم‌انداز در یک پاراگراف
+
+بیشتر پلتفرم‌های سرمایه‌گذاری یک چیز را پنهان می‌کنند: **چرا** این سبد. AURORA برعکس ساخته
+می‌شود. مشتری وارد می‌شود، سرمایه و افق زمانی و تحمل ریسکش ثبت می‌شود، یک آزمون روان‌سنجی
+می‌دهد، و از دل این‌ها یک سبد **با نام دقیق هر ابزار، بورس، قیمت و مقدار** بیرون می‌آید.
+هر ماه پلتفرم می‌گوید چه چیزی از سبد کم شود، چه چیزی اضافه شود و **چقدر**. اگر داده‌ای نباشد،
+همان را می‌گوید؛ اگر لبه‌ای اثبات نشده باشد، همان را هم می‌گوید.
+
+هدف نهایی: یک پلتفرم وب و اپلیکیشن برای بازارهای جهانی، برای اشخاص و نهادها، با شفافیت و
+کنترل ریسک به‌عنوان مزیت رقابتی — نه با وعده بازده.
+
+---
+
+## ۲. AURORA چه هست و چه نیست
+
+| هست | نیست |
 | --- | --- |
-| measurement harness (gate V0) | **passed** — 64 tests, CI green |
-| proven edge (gate V1) | **0 of 7 conditions** — no strategy here has an edge yet |
-| live capital at risk | **zero** |
+| موتور تصمیم چنددارایی با دلیل مکتوب | ربات معامله‌گر تک‌نماد (EA) |
+| لایه ریسک با وتوی واقعی | وعده سود یا سیگنال فروشی |
+| سامانه حسابرسی: هر تصمیم، پذیرفته یا ردشده، ثبت می‌شود | جعبه سیاه |
+| پلتفرم با آنبوردینگ، روان‌سنجی، سبد و اشتراک | صندوق سرمایه‌گذاری با مجوز |
+| کد بدون وابستگی زمان اجرا، آزمون‌شده، قابل بازتولید | سرویس ابری قفل‌شده |
 
-Two walk-forward studies on EURUSD both conclude there is no edge: profit factor
-1.11 on 2 years of hourly data, 0.42 on 10 years of daily data, deflated Sharpe
-0.000 in both. The harness is right; the premise is wrong. That is the honest
-starting point, not a marketing problem.
+> **صادقانه‌ترین جمله این مخزن:** تا امروز هیچ استراتژی‌ای در AURORA **لبه اثبات‌شده** ندارد.
+> ۱۴۷ معامله روش روند با میانگین ‎−۰.۳۶R‎ بسته شده و کارت مدل آن «رد شده» است. پلتفرم
+> عمداً همین را اعلام می‌کند، چون پلتفرمی که فقط وقتی خوب به‌نظر می‌رسد که سود می‌دهد،
+> برای سپردن پول به آن مناسب نیست.
 
-## The four documents that matter
+---
 
-| Document | Purpose |
-| --- | --- |
-| [`aurora_v2/README.md`](aurora_v2/README.md) | what is built, how to verify it in ten minutes, execution model, risk rules, gates |
-| [`aurora_v2/docs/vision/AURORA_VISION_v1.3.md`](aurora_v2/docs/vision/AURORA_VISION_v1.3.md) | vision, scope (platform, not bot), capital doctrine, gates V0–V4 |
-| [`aurora_v2/docs/REVIEW.md`](aurora_v2/docs/REVIEW.md) | institutional review: every weakness ranked with its fix status, verified vs unverified claims |
-| [`aurora_v2/docs/RESEARCH.md`](aurora_v2/docs/RESEARCH.md) | the measured research report, with trade-level detail |
-| [`aurora_v2/docs/ARCHITECTURE_MULTIASSET.md`](aurora_v2/docs/ARCHITECTURE_MULTIASSET.md) | the full asset universe (equities, bonds, ETFs, commodities, crypto, Iran), per-class data sources, and the access constraints that are real |
-| [`aurora_v2/docs/RESEARCH_INSTITUTIONAL.md`](aurora_v2/docs/RESEARCH_INSTITUTIONAL.md) | institutional findings and what they changed: verified costs are 0.8-1.4 pip, not 0.2, and a backtest can never be presented as a track record |
+## ۳. وضعیت واقعی، با شماره
 
-Word versions of all documents: [`aurora_v2/exports/`](aurora_v2/exports/).
+| سنجه | مقدار | معنا |
+| --- | --- | --- |
+| دروازه V0 (اندازه‌گیری) | **گذشته** | سامانه می‌تواند بسنجد و ثبت کند |
+| دروازه V1 (لبه اثبات‌شده) | **۰ از ۷ شرط** | هنوز چیزی برای سرمایه‌گذاری واقعی نیست |
+| سرمایه واقعی در معرض ریسک | **صفر** | معامله فقط کاغذی است |
+| آزمون‌های سبز | **۸۷۲** | CI روی هر پوش اجرا می‌شود |
+| اعضای محافظت‌شده هسته | **۱۴۲** | حذف اتفاقی هسته، آزمون را می‌شکند |
+| ابزار ثبت‌شده | **۳۳۵** در ۱۲ کلاس | سهام، ETF، جفت‌ارز، فلز، کشاورزی، اوراق، رمزارز |
+| بورس‌ها | **۲۵** (ثبت جهانی: ۶۳ بورس در ۵۸ کشور) | از تهران تا نیویورک و لاگوس |
+| وابستگی زمان اجرا | **صفر** | فقط کتابخانه استاندارد پایتون |
 
-## Quick verification
+---
 
-```bash
-git clone -b aurora-v2 https://github.com/blindmoon2020/AURORA_PROJECT.git
-cd AURORA_PROJECT/aurora_v2
-python -m unittest discover -s tests -t . -v     # 64 tests, no dependencies
-python scripts/run_backtest.py --data synthetic --candles 5000 --seed 7
+## ۴. معماری
+
+```
+داده  →  تحلیل  →  تصمیم  →  ریسک  →  اجرا  →  دفتر
+ │         │         │         │        │        │
+ │         │         │         │        │        └─ ژورنال زنجیره‌هش: چه شد، چرا
+ │         │         │         │        └─ ماشین وضعیت سفارش: پر شدن جزئی، تطبیق با کارگزار
+ │         │         │         └─ دروازه یکپارچه: تک‌معامله + همبستگی سبد + قفل خبری
+ │         │         └─ تلفیق تکنیکال و بنیادی با وزن‌های پیش‌ثبت‌شده
+ │         └─ بسته تکنیکال (۶ روش) + بسته بنیادی (ارزش، کیفیت، رشد) + ماکرو
+ └─ آداپتورهای چندتأمین‌کننده + کش محلی SQLite + گزارش کیفیت داده
 ```
 
-## Roadmap, in order
+**قاعده طراحی:** استراتژی فقط پیشنهاد می‌دهد، ریسک وتو می‌کند، اجرا پر می‌کند، دفتر ثبت
+می‌کند. هیچ لایه‌ای نمی‌تواند جای دیگری را بگیرد.
 
-1. multi-source data layer: multi-symbol prices, economic calendar and macro series, company fundamentals, each with source, fetch date and a quality report
-2. swap/financing in the cost model; portfolio layer with correlation-aware exposure
-3. pre-registered economic premises, then one out-of-sample run each
-4. paper execution with measured transaction costs (gate V2)
-5. small live capital only after V1 and V2 both clear
+---
 
-Research software. Nothing here is investment advice. Trading foreign exchange
-with leverage can lose more than the account holds.
+## ۵. مسیر مشتری (چیزی که مشتری می‌بیند)
+
+1. **ثبت‌نام و پروفایل** — سرمایه، افق زمانی، درآمد، ذخیره اضطراری، تجربه.
+2. **آزمون روان‌سنجی** — ۱۲ پرسش در چهار بُعد: تحمل ریسک، زیان‌گریزی، نظم، دانش.
+   ناسازگاری پاسخ‌ها **گزارش** می‌شود، نه نادیده.
+3. **پروفایل ریسک** — بند محافظه‌کار تا تهاجمی، با سقف دارایی پرریسک و سقف افت.
+4. **سبد پیشنهادی** — هر ردیف: نماد، نام، بورس، کشور، ارز، وزن، مبلغ، قیمت، مقدار.
+   سبد «سایر» هم به سه جزء نام‌دار شکسته می‌شود، نه یک عدد مبهم.
+5. **قواعد رفتاری** — روان‌شناسی مشتری سقف تک‌ابزار، حداقل نقد، دفعات بازبینی و حد ضرر
+   رفتاری را تعیین می‌کند (مشتری زیان‌گریز، سبد متمرکز نمی‌گیرد).
+6. **اشتراک** — تحلیل و به‌روزرسانی سبد تا زمانی که اشتراک فعال است؛ بدون اشتراک، دسترسی
+   بسته می‌شود و داده مشتری دست‌نخورده می‌ماند.
+7. **بازبینی ماهانه** — «چه چیزی کم شود، چه چیزی اضافه شود، چقدر» با دلیل.
+8. **نقشه راه مشتری** — هفت گام از پروفایل تا بازبینی سالانه، با فاصله زمانی مشخص.
+
+نمونه دیدنی: [`aurora_v2/site/demo.html`](aurora_v2/site/demo.html) — یک صفحه، بدون هیچ
+منبع بیرونی، قابل اجرا روی هر مرورگر و بدون پایتون.
+
+---
+
+## ۶. امنیت و داده مشتری
+
+این‌ها در کد اجرا می‌شوند، نه در سند:
+
+| کنترل | جای اجرا | رفتار |
+| --- | --- | --- |
+| هش رمز | `aurora/saas/auth.py` | PBKDF2، ۲۶۰٬۰۰۰ دور، نمک اختصاصی |
+| نشست | همان‌جا | توکن فقط یک‌بار به مشتری؛ در سرور **هش‌شده** ذخیره می‌شود |
+| احراز دومرحله‌ای | همان‌جا | TOTP با پنجره ±۱ گام و رد کد تکراری |
+| قفل حساب | همان‌جا | پنج خطا → ۱۵ دقیقه قفل |
+| نشت شناسه | همان‌جا | پاسخ یکسان برای کاربر ناموجود و رمز غلط |
+| پوشاندن داده حساس | `aurora/saas/customer_data.py` | کد ملی، کارت، شبا، موبایل، ایمیل |
+| رضایت و نگهداشت | همان‌جا | هدف‌های رضایت و سقف نگهداشت داده |
+| زنجیره حسابرسی | همان‌جا | هر رکورد به هش قبلی زنجیر می‌شود |
+| سرآیندهای امنیتی | `aurora/web/app.py` | CSP، X-Frame-Options، Referrer-Policy |
+| محدودیت نرخ | همان‌جا | ۶۰ درخواست در دقیقه برای هر مشتری |
+| سقف بدنه | همان‌جا | بیش از ۶۴ کیلوبایت پیش از تجزیه رد می‌شود |
+
+---
+
+## ۷. نقشه راه
+
+| فاز | محتوا | وضعیت |
+| --- | --- | --- |
+| **۰. پایه** | داده، اجرا، ژورنال، آزمون، CI | ✅ انجام شد |
+| **۱. صداقت آماری** | walk-forward، PBO، شارپ تعدیل‌شده، دروازه بودجه‌گذاری | ✅ انجام شد |
+| **۲. چنددارایی** | ۳۳۵ ابزار، ۲۵ بورس، ثبت جهانی ۶۳ بورس | ✅ انجام شد |
+| **۳. تحلیل دوگانه** | بسته تکنیکال + بنیادی + انتخابگر خودکار + گزارش ترکیبی | ✅ انجام شد |
+| **۴. محصول مشتری** | آنبوردینگ، روان‌سنجی، سبد نام‌دار، بازبینی، اشتراک | ✅ انجام شد |
+| **۵. امنیت تولید** | احراز هویت، 2FA، پوشاندن داده، رضایت، حسابرسی | ✅ انجام شد |
+| **۶. پایش** | ماشین سفارش، کارت مدل، پایش انحراف هفتگی | ✅ انجام شد |
+| **۷. رابط وب و اپ** | داشبورد، ورود، مسیرهای JSON، اپ موبایل | 🚧 در جریان |
+| **۸. اجرای زنده** | اتصال کارگزار (مفید برای تهران، IBKR برای خارج) | ⏳ نیازمند دسترسی مالک |
+| **۹. لبه اثبات‌شده** | ۳۰۰+ معامله خارج‌از‌نمونه، PF>1.3، DSR>0.95، PBO<0.2 | ⏳ باز |
+
+**قاعده توقف:** تا فاز ۹ باز است، هیچ سرمایه واقعی وارد نمی‌شود. این تصمیم فنی نیست،
+اخلاقی است.
+
+---
+
+## ۸. اجرا بدون پایتون
+
+مالک این پروژه پایتون روی سیستم خود ندارد، پس سه مسیر بدون نصب وجود دارد:
+
+1. **نمونه دیدنی:** `aurora_v2/site/demo.html` را در مرورگر باز کن (تک‌فایل، آفلاین).
+2. **CI:** هر پوش در GitHub Actions اجرا و آزمون می‌شود؛ نتیجه در تب Actions دیده می‌شود.
+3. **گزارش‌ها:** خروجی‌های آماده در `aurora_v2/journal/` و `aurora_v2/docs/` تولید می‌شوند.
+
+اجرای کامل (روی سرور یا کولب):
+
+```bash
+cd aurora_v2
+python3 -m unittest discover -s tests -t .   # ۸۷۲ آزمون
+python3 -m aurora.core_contract              # قرارداد هسته: ۱۴۲ عضو
+python3 scripts/weekly_drift.py              # پایش انحراف روی داده زنده
+```
+
+---
+
+## ۹. آنچه آگاهانه انجام نمی‌دهیم
+
+- **وعده بازده.** هیچ عددی در این پلتفرم «سود تضمینی» نیست.
+- **بازآموزی خودکار روی داده منحرف.** پایش انحراف گزارش می‌دهد، تصمیم نمی‌گیرد.
+- **پنهان‌کردن شکست.** کارت مدل روش روند با حکم «رد شده» در مخزن است.
+- **پذیرش پول بدون مجوز.** تا مجوز و امانت‌داری نباشد، AURORA ابزار تصمیم است.
+
+---
+
+## ۱۰. مجوز
+
+MIT — استفاده، تغییر و توزیع آزاد با ذکر منبع. کد ریسک و اجرا با هیچ تغییری نباید بی‌آزمون بماند.
+
+**سلب مسئولیت:** AURORA ابزار تحلیل و تصمیم است. سرمایه‌گذاری ریسک از دست دادن اصل پول را
+دارد و خروجی این پلتفرم توصیه سرمایه‌گذاری شخصی محسوب نمی‌شود.

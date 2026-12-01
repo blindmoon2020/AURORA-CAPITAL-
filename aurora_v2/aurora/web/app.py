@@ -38,7 +38,7 @@ SECURITY_HEADERS: Dict[str, str] = {
     "Cache-Control": "no-store",
 }
 
-PUBLIC_PATHS = {"/health", "/", "/api/questionnaire"}
+PUBLIC_PATHS = {"/health", "/", "/api/questionnaire", "/api/login"}
 
 
 @dataclass
@@ -118,6 +118,31 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
             return _json(200, api.venue_status(symbol)).with_security()
         except Exception as exc:                      # unknown symbol must not leak a traceback
             return _json(400, {"error": str(exc)}).with_security()
+
+    if method == "POST" and path == "/api/login":
+        if auth is None:
+            return _json(503, {"error": "سرویس احراز هویت پیکربندی نشده است"}).with_security()
+        try:
+            payload = json.loads(body or "{}")
+        except json.JSONDecodeError:
+            return _json(400, {"error": "بدنه درخواست JSON معتبر نیست"}).with_security()
+        if not isinstance(payload, dict):
+            return _json(400, {"error": "بدنه درخواست باید شیء JSON باشد"}).with_security()
+        try:
+            token = auth.login(str(payload.get("user_id", "")), str(payload.get("password", "")),
+                               payload.get("totp"))
+        except PermissionError as exc:
+            return _json(401, {"error": str(exc)}).with_security()
+        return _json(200, {"token": token, "token_type": "bearer"}).with_security()
+
+    if method == "POST" and path == "/api/logout":
+        token = (headers.get("authorization") or "")[7:].strip()
+        if auth is not None and token:
+            try:
+                auth.logout(token)
+            except Exception:
+                pass
+        return _json(200, {"ok": True}).with_security()
 
     if method == "GET" and path == "/api/model-cards":
         from aurora.web import endpoints
