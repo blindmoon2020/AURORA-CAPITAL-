@@ -40,6 +40,10 @@ CORE_MODULES: Tuple[str, ...] = (
     "aurora.privacy",
     "aurora.security",
     "aurora.calibration",
+    "aurora.execution.order_state",
+    "aurora.governance.model_card",
+    "aurora.monitoring.drift",
+    "aurora.web.endpoints",
 )
 
 

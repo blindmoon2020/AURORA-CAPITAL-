@@ -119,6 +119,25 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
         except Exception as exc:                      # unknown symbol must not leak a traceback
             return _json(400, {"error": str(exc)}).with_security()
 
+    if method == "GET" and path == "/api/model-cards":
+        from aurora.web import endpoints
+        return _json(200, endpoints.model_cards()).with_security()
+
+    if method == "POST" and path in ("/api/order", "/api/drift"):
+        from aurora.web import endpoints
+        try:
+            payload = json.loads(body or "{}")
+        except json.JSONDecodeError:
+            return _json(400, {"error": "بدنه درخواست JSON معتبر نیست"}).with_security()
+        if not isinstance(payload, dict):
+            return _json(400, {"error": "بدنه درخواست باید شیء JSON باشد"}).with_security()
+        try:
+            result = (endpoints.order_lifecycle(payload) if path.endswith("order")
+                      else endpoints.drift_week(payload))
+        except Exception as exc:
+            return _json(400, {"error": str(exc)}).with_security()
+        return _json(200, result).with_security()
+
     if method == "POST" and path in ("/api/onboard", "/api/rebalance"):
         try:
             payload = json.loads(body or "{}")

@@ -74,6 +74,12 @@
   "session_summary": "(tickets: Sequence[aurora.execution.manual.OrderTicket], fills: Sequence[aurora.execution.manual.FillRecord]) -> str",
   "tickets_for_targets": "(targets: Dict[str, float], prices: Dict[str, float], equity: float, decision_id: str, created_ts: int, ttl_seconds: int = 21600, limit_buffer_bps: float = 0.0) -> List[aurora.execution.manual.OrderTicket]"
  },
+ "aurora.execution.order_state": {
+  "Fill": "class",
+  "Order": "class",
+  "OrderError": "class",
+  "reconcile_with_broker": "(order: 'Order', reported_filled_qty: 'float', reported_avg_price: 'Optional[float]' = None, tolerance: 'float' = 1e-06) -> 'List[str]'"
+ },
  "aurora.execution.paper_book": {
   "PaperBook": "class",
   "Position": "class",
@@ -88,6 +94,22 @@
   "Reconciliation": "class",
   "reconcile": "(expected: Dict[str, float], actual: Dict[str, float], cash_expected: Optional[float] = None, cash_actual: Optional[float] = None, unit_tolerance: float = 1e-06, cash_tolerance: float = 0.01) -> aurora.execution.reconcile.Reconciliation",
   "require_clean": "(rep: aurora.execution.reconcile.Reconciliation) -> None"
+ },
+ "aurora.governance.model_card": {
+  "Metrics": "class",
+  "ModelCard": "class",
+  "aurora_trend_card": "(created: 'str' = '2026-12-01') -> 'ModelCard'"
+ },
+ "aurora.monitoring.drift": {
+  "Alert": "class",
+  "DriftReport": "class",
+  "data_drift": "(reference: 'Dict[str, Sequence[float]]', live: 'Dict[str, Sequence[float]]') -> 'List[Alert]'",
+  "ks_statistic": "(a: 'Sequence[float]', b: 'Sequence[float]') -> 'float'",
+  "model_drift": "(subject: 'str', baseline: 'Dict[str, float]', recent: 'Dict[str, float]') -> 'List[Alert]'",
+  "psi": "(expected: 'Sequence[float]', actual: 'Sequence[float]', bins: 'int' = 10) -> 'float'",
+  "relative_decay": "(baseline: 'float', recent: 'float') -> 'float'",
+  "staleness": "(last_ts: 'int', now_ts: 'int', max_days: 'int' = 3) -> 'Optional[Alert]'",
+  "weekly_report": "(week: 'str', reference: 'Optional[Dict[str, Sequence[float]]]' = None, live: 'Optional[Dict[str, Sequence[float]]]' = None, baseline_metrics: 'Optional[Dict[str, float]]' = None, recent_metrics: 'Optional[Dict[str, float]]' = None, last_data_ts: 'Optional[int]' = None, now_ts: 'Optional[int]' = None, subject: 'str' = 'model') -> 'DriftReport'"
  },
  "aurora.portfolio.brakes": {
   "OverlayDecision": "class",
@@ -159,5 +181,10 @@
   "sleeve_series": "(assets: Dict[str, Sequence[aurora.core.types.Candle]], rules: aurora.strategies.cross_asset.CrossAssetRules = CrossAssetRules(lookback_days=252, skip_days=21, vol_window_days=60, cadence_days=21, cost_per_turnover=0.0004, max_weight_per_asset=0.35, min_vol=1e-06, min_history=200), calendar_symbol: str = 'SPY') -> List[float]",
   "step": "(held: Dict[str, float], features: Dict[str, dict], rules: aurora.strategies.cross_asset.CrossAssetRules = CrossAssetRules(lookback_days=252, skip_days=21, vol_window_days=60, cadence_days=21, cost_per_turnover=0.0004, max_weight_per_asset=0.35, min_vol=1e-06, min_history=200)) -> tuple",
   "turnover": "(held: Dict[str, float], target: Dict[str, float]) -> float"
+ },
+ "aurora.web.endpoints": {
+  "drift_week": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'",
+  "model_cards": "() -> 'Dict[str, Any]'",
+  "order_lifecycle": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'"
  }
 }
