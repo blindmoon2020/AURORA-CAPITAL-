@@ -13,6 +13,8 @@ from typing import Any, Dict, List, Optional
 
 from aurora.advice import holdings as hd
 from aurora.advice import onboarding as ob
+from aurora.advice import psychology as psy
+from aurora.saas import customer_data as cd
 from aurora.core import asset_universe as au
 from aurora.core import market_clock
 
@@ -39,7 +41,11 @@ def questionnaire() -> Dict[str, Any]:
                         for label, value in (o[0], o[1]) for o in [o]] if False else [
                 {"label": o[0], "value": o[1]} for o in q["options"]],
         })
-    return {"questions": items, "count": len(items)}
+    psych = [{"id": i.id, "dimension": i.dimension, "text": i.text,
+              "options": list(i.options), "reverse": i.reverse} for i in psy.ITEMS]
+    return {"questions": items, "count": len(items),
+            "psychology": psych, "psychology_count": len(psych),
+            "dimensions": [{"key": d, "label": psy.DIMENSION_LABELS[d]} for d in psy.DIMENSIONS]}
 
 
 def onboard(payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -53,8 +59,17 @@ def onboard(payload: Dict[str, Any]) -> Dict[str, Any]:
     capacity = payload.get("capacity") or {}
     flags = ob.contradictions(answers, capacity, profile)
     allocation = ob.design_portfolio(profile)
+
+    # behavioural rules are not decoration: they cap position size, force a cash floor and
+    # set the review cadence. A client who panics at -10% does not get a 20% single position.
+    psych = None
+    psych_answers = {str(k): int(v) for k, v in (payload.get("psych_answers") or {}).items()}
+    if psych_answers:
+        psych = psy.assess(psych_answers)
+        allocation = _apply_psych_rules(allocation, psych.rules)
     prices = payload.get("prices") or {}
-    plan = hd.expand(allocation, capital, prices=prices)
+    cap = float(psych.rules["max_single_weight"]) if psych else 0.0
+    plan = hd.expand(allocation, capital, prices=prices, max_single=cap)
     gate = ob.subscription_gate(payload.get("paid_until"), payload.get("today"))
 
     return {
@@ -73,9 +88,35 @@ def onboard(payload: Dict[str, Any]) -> Dict[str, Any]:
         "other_components": [{"name": n, "weight": w, "notional": m, "share_of_other": sh}
                              for n, w, m, sh in plan.other_components],
         "gaps": plan.gaps,
+        "psychology": psych.as_dict() if psych else None,
         "subscription": {"allowed": gate.allowed, "reason": gate.reason},
         "disclaimer": "این خروجی پیشنهاد است نه تضمین بازده.",
     }
+
+
+def _apply_psych_rules(allocation: Dict[str, float], rules: Dict[str, float]) -> Dict[str, float]:
+    """Scale the risky buckets down until cash and single-position limits are satisfied."""
+    out = dict(allocation)
+    cash = out.get("cash", 0.0)
+    floor = float(rules.get("min_cash", 0.0))
+    if cash < floor:
+        need = floor - cash
+        risky = [k for k in out if k not in ("cash", "fixed_income") and out[k] > 0]
+        pool = sum(out[k] for k in risky)
+        if pool > 0:
+            take = min(need, pool)
+            for k in risky:
+                out[k] = round(out[k] - take * (out[k] / pool), 6)
+            out["cash"] = round(cash + take, 6)
+    # the per-instrument ceiling is applied inside holdings.expand (more names, same class
+    # weight). Capping the class buckets here would have pushed a nervous client to 50% cash,
+    # which is a different portfolio, not a safer version of the same one.
+    return out
+
+
+def security_posture() -> Dict[str, Any]:
+    """What the platform enforces about customer data, published rather than claimed."""
+    return cd.posture()
 
 
 def rebalance(payload: Dict[str, Any]) -> Dict[str, Any]:

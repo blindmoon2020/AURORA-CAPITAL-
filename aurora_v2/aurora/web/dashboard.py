@@ -10,6 +10,8 @@ No client data is embedded here. The page is a shell; numbers arrive from /healt
 """
 from __future__ import annotations
 
+from aurora.saas import customer_data as cd
+from aurora.advice import psychology as psy
 from aurora.web import api
 
 _CSS = """
@@ -44,6 +46,12 @@ def render() -> str:
     """Static shell plus a tiny renderer; data is fetched by the browser from the same origin."""
     health = api.health()
     questions = api.questionnaire().get("questions", [])
+    psych_rows = "".join(
+        f"<tr><td>{i.id}</td><td>{psy.DIMENSION_LABELS[i.dimension]}</td>"
+        f"<td>{i.text}</td></tr>" for i in psy.ITEMS)
+    posture = cd.posture()
+    restricted = "، ".join(posture["restricted_fields"])
+    retention = " · ".join(f"{k}: {v} روز" for k, v in posture["retention_days"].items())
     rows = "".join(
         f"<tr><td>{q.get('id','')}</td><td>{q.get('text','')}</td>"
         f"<td>{len(q.get('options', []))}</td></tr>" for q in questions
@@ -75,6 +83,24 @@ def render() -> str:
     <tbody>{rows}</tbody>
   </table>
 
+  <h2>پرسشنامه رفتاری (روان‌سنجی)</h2>
+  <table>
+    <thead><tr><th>شناسه</th><th>بُعد</th><th>پرسش</th></tr></thead>
+    <tbody>{psych_rows}</tbody>
+  </table>
+
+  <h2>امنیت و داده مشتری</h2>
+  <table>
+    <thead><tr><th>مورد</th><th>وضعیت اجراشده</th></tr></thead>
+    <tbody>
+      <tr><td>فیلدهایی که هرگز لاگ نمی‌شوند</td><td>{restricted}</td></tr>
+      <tr><td>ماسک‌گذاری شناسه‌ها</td><td>{"، ".join(posture["redaction_patterns"])}</td></tr>
+      <tr><td>مدت نگه‌داری داده</td><td>{retention}</td></tr>
+      <tr><td>زنجیره حسابرسی</td><td>{posture["audit_chain"]}</td></tr>
+      <tr><td>رمزنگاری در سکون</td><td>{posture["encryption_at_rest"]}</td></tr>
+    </tbody>
+  </table>
+
   <div class="note">
     این صفحه فقط وضعیت سامانه و پرسشنامه را نشان می‌دهد. پروفایل و سبد هر مشتری از مسیرهای
     محافظت‌شده و پس از ورود باز می‌شود؛ داده‌ای در این صفحه ذخیره نمی‌شود.
@@ -83,5 +109,5 @@ def render() -> str:
     AURORA هیچ بازدهی را تضمین نمی‌کند. خروجی‌ها پیشنهاد با دلیل هستند، نه وعدهٔ سود.
   </div>
 </main>
-<footer>AURORA · داشبورد وضعیت</footer>
+<footer>AURORA · داشبورد وضعیت · هیچ منبع بیرونی بارگذاری نمی‌شود</footer>
 </body></html>"""

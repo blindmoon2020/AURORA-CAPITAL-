@@ -12,6 +12,7 @@ Two honesty rules govern everything here:
   components, each with its own weight and rationale, because a 0.9% line nobody can explain
   is how a portfolio hides something.
 """
+import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence
 
@@ -80,8 +81,14 @@ def _split_weight(total: float, names: Sequence[str]) -> Dict[str, float]:
 
 def expand(alloc: Dict[str, float], capital: float,
            prices: Optional[Dict[str, float]] = None,
-           picks: Optional[Dict[str, Sequence[str]]] = None) -> DetailedPlan:
-    """Allocation -> named instruments with venue, price, quantity and any honest gap."""
+           picks: Optional[Dict[str, Sequence[str]]] = None,
+           max_single: float = 0.0) -> DetailedPlan:
+    """Allocation -> named instruments with venue, price, quantity and any honest gap.
+
+    `max_single` is a per-instrument ceiling that comes from the client's behavioural profile.
+    It is applied by *splitting within the class*, never by moving money to cash: a nervous
+    client still deserves a full allocation, just spread over more names.
+    """
     prices = prices or {}
     picks = picks or {}
     plan = DetailedPlan(capital=capital)
@@ -109,6 +116,18 @@ def expand(alloc: Dict[str, float], capital: float,
         if not names:
             plan.gaps.append(f"{cls}: هیچ ابزاری برای این کلاس تعریف نشده است")
             continue
+        if max_single and max_single > 0 and weight > max_single:
+            # the behavioural ceiling is met by adding names inside the class, not by holding
+            # cash: the client asked for this allocation, they just cannot carry it in one name
+            need = int(math.ceil(weight / max_single))
+            if need > len(names):
+                extra = [i.symbol for i in au.by_class(cls)
+                         if i.symbol not in names and i.venue in au.VENUES]
+                names = names + extra[:need - len(names)]
+                if len(names) < need:
+                    plan.gaps.append(
+                        f"{cls}: برای رعایت سقف {max_single:.0%} به {need} ابزار نیاز بود، "
+                        f"فقط {len(names)} ابزار در کاتالوگ هست")
         for symbol, w in _split_weight(weight, names).items():
             try:
                 inst = au.get(symbol)
