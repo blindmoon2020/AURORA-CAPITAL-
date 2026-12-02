@@ -1,4 +1,20 @@
 {
+ "aurora.advice.models": {
+  "ModelPortfolio": "class",
+  "Proposal": "class",
+  "convert": "(amount: 'float', source: 'str', target: 'str', rates: 'Dict[str, float]') -> 'float'",
+  "model": "(key: 'str') -> 'ModelPortfolio'",
+  "propose": "(profile: 'psy.PsychProfile', risk_scale: 'float' = 1.0) -> 'List[Proposal]'",
+  "stablecoin_note": "(code: 'str') -> 'Optional[str]'"
+ },
+ "aurora.advice.psychometrics": {
+  "Item": "class",
+  "PsychProfile": "class",
+  "Segment": "class",
+  "assess": "(answers: 'Dict[str, int]', items: 'Sequence[Item]' = (Item(id='q1', text='اگر سبد شما در یک ماه ۱۰٪ افت کند، چه می\\u200cکنید؟', dimension='risk_tolerance', options=('همه را می\\u200cفروشم', 'بخشی را می\\u200cفروشم', 'صبر می\\u200cکنم', 'اضافه می\\u200cکنم'), reverse=False), Item(id='q2', text='بزرگ\\u200cترین افت سرمایه\\u200cای که شب راحت می\\u200cخوابید با آن چیست؟', dimension='risk_tolerance', options=('۵٪', '۱۰٪', '۲۰٪', 'بیش از ۳۰٪'), reverse=False), Item(id='q3', text='اگر سرمایه اصلی شما فردا لازم شود، چه می\\u200cکنید؟', dimension='risk_tolerance', options=('بخشی از سبد را می\\u200cفروشم', 'از جای دیگر قرض می\\u200cگیرم', 'نقد دارم', 'برنامه\\u200cام اینطور نیست'), reverse=False), Item(id='q4', text='پس از سه معامله زیان\\u200cده پشت\\u200cسرهم، معمولاً چه می\\u200cکنید؟', dimension='discipline', options=('ریسک را چند برابر می\\u200cکنم', 'قواعد را کنار می\\u200cگذارم', 'با همان قاعده ادامه می\\u200cدهم', 'توقف می\\u200cکنم و بازبینی می\\u200cکنم'), reverse=False), Item(id='q5', text='قبل از ورود به معامله، حد ضرر خود را از قبل می\\u200cنویسید؟', dimension='discipline', options=('هرگز', 'گاهی', 'اغلب', 'همیشه'), reverse=False), Item(id='q6', text='ژورنال معاملات خود را چند وقت یک\\u200cبار مرور می\\u200cکنید؟', dimension='discipline', options=('هیچ\\u200cوقت', 'وقتی ضرر کنم', 'ماهانه', 'هفتگی'), reverse=False), Item(id='q7', text='چند سال است در بازارهای مالی فعال هستید؟', dimension='knowledge', options=('کمتر از یک سال', 'یک تا سه سال', 'سه تا هفت سال', 'بیش از هفت سال'), reverse=False), Item(id='q8', text='معنی «کشش بازدهی» یا «افت حداکثری» را می\\u200cدانید؟', dimension='knowledge', options=('نه', 'نامش را شنیده\\u200cام', 'تقریباً', 'بله و خودم حساب می\\u200cکنم'), reverse=False), Item(id='q9', text='با ابزارهای این پلتفرم چقدر آشنا هستید؟', dimension='knowledge', options=('اولین تجربه\\u200cام است', 'کمی', 'متوسط', 'زیاد'), reverse=False), Item(id='q10', text='افق سرمایه\\u200cگذاری شما چند سال است؟', dimension='horizon', options=('کمتر از ۶ ماه', '۶ تا ۱۸ ماه', '۱ تا ۳ سال', 'بیش از ۳ سال'), reverse=False), Item(id='q11', text='پول این حساب تا چه زمانی به آن نیازی ندارید؟', dimension='horizon', options=('همین ماه ممکن است لازم شود', 'تا شش ماه', 'تا دو سال', 'بیش از سه سال'), reverse=False), Item(id='q12', text='برای رسیدن به هدف، چقدر حاضرید صبر کنید؟', dimension='horizon', options=('فوری', 'چند ماه', 'چند سال', 'یک دهه'), reverse=False), Item(id='q13', text='وقتی همه می\\u200cگویند بازاری ترکیده، شما چه می\\u200cکنید؟', dimension='social_influence', options=('با جمع خارج می\\u200cشوم', 'کمی می\\u200cفروشم', 'منتظر می\\u200cمانم', 'فرصت خرید می\\u200cبینم'), reverse=True), Item(id='q14', text='تصمیم\\u200cهایتان بیشتر از کجا می\\u200cآید؟', dimension='social_influence', options=('کانال\\u200cهای تلگرام', 'دوستان و آشنایان', 'تحلیل خودم', 'ترکیب تحلیل و داده'), reverse=True), Item(id='q15', text='اگر گروهی که دنبال می\\u200cکنید سیگنال مخالف شما بدهد؟', dimension='social_influence', options=('فوراً عوض می\\u200cکنم', 'تردید می\\u200cکنم', 'بررسی می\\u200cکنم', 'به قاعده خودم می\\u200cمانم'), reverse=True), Item(id='q16', text='در برابر وسوسه معامله بیش از حد چقدر مقاوم\\u200cاید؟', dimension='discipline', options=('خیلی کم', 'کم', 'زیاد', 'خیلی زیاد'), reverse=False), Item(id='q17', text='احساس شما درباره از دست دادن ۱ میلیون تومان چیست؟', dimension='loss_aversion', options=('تا هفته\\u200cها اذیت می\\u200cشوم', 'چند روز', 'کمی', 'طبیعی است'), reverse=True), Item(id='q18', text='زیان را بیشتر از سود همان اندازه حس می\\u200cکنید؟', dimension='loss_aversion', options=('بسیار بیشتر', 'بیشتر', 'تاحدودی', 'تقریباً برابر'), reverse=True), Item(id='q19', text='اگر معامله\\u200cای کوچک ضرر داد، چقدر تمایل دارید فوراً جبران کنید؟', dimension='loss_aversion', options=('خیلی زیاد', 'زیاد', 'کم', 'هیچ'), reverse=True), Item(id='q20', text='وقتی بازار بی\\u200cجهت بالا می\\u200cرود، چه می\\u200cکنید؟', dimension='risk_tolerance', options=('می\\u200cترسم و وارد نمی\\u200cشوم', 'کمی وارد می\\u200cشوم', 'طبق برنامه وارد می\\u200cشوم', 'طبق برنامه، بدون تغییر'), reverse=False), Item(id='q21', text='کدام جمله به شما نزدیک\\u200cتر است؟', dimension='knowledge', options=('سود تضمینی می\\u200cخواهم', 'سود ثابت و کم', 'رشد بلندمدت', 'رشد بالا و پذیرش نوسان'), reverse=False), Item(id='q22', text='برنامه\\u200cنویسی یا کار با اکسل را چقدر می\\u200cدانید؟', dimension='knowledge', options=('هیچ', 'کمی', 'متوسط', 'خوب'), reverse=False), Item(id='q23', text='وقتی سبد ۳۰٪ افت کند چه حسی دارید؟', dimension='loss_aversion', options=('شب خوابم نمی\\u200cبرد', 'نگران می\\u200cشوم', 'طبیعی می\\u200cدانم', 'فرصت می\\u200cبینم'), reverse=True), Item(id='q24', text='چقدر به توصیه اینفلوئنسرها اعتماد دارید؟', dimension='social_influence', options=('زیاد', 'تاحدی', 'کم', 'اصلاً'), reverse=True))) -> 'PsychProfile'",
+  "questionnaire_payload": "() -> 'List[dict]'",
+  "segment_for": "(score: 'float') -> 'Segment'"
+ },
  "aurora.calibration": {
   "Calibration": "class",
   "calibrate": "(observations: Sequence[float], assumption_bps: float = 10.0, prior_weight: float = 30.0) -> aurora.calibration.Calibration",
@@ -50,6 +66,10 @@
   "Candle": "class",
   "Side": "class",
   "candle": "(ts: 'int', open: 'float', high: 'float', low: 'float', close: 'float', volume: 'float' = 0.0) -> \"'Candle'\""
+ },
+ "aurora.data.db": {
+  "Database": "class",
+  "scaling_note": "(writers_per_second: 'float' = 0.0) -> 'Tuple[str, str]'"
  },
  "aurora.execution.fill_capture": {
   "CaptureReport": "class",
@@ -174,6 +194,20 @@
   "redact": "(text: str) -> str",
   "safe_export": "(rows: Sequence[Dict[str, str]], schema: Sequence[aurora.privacy.Field], allow: Sequence[str] = ('public', 'internal')) -> List[Dict[str, str]]"
  },
+ "aurora.saas.kyc": {
+  "Check": "class",
+  "Identity": "class",
+  "KYCResult": "class",
+  "summary": "(result: 'KYCResult') -> 'Dict[str, object]'",
+  "verify": "(identity: 'Identity', today: 'Optional[date]' = None) -> 'KYCResult'"
+ },
+ "aurora.saas.vault": {
+  "CryptoUnavailable": "class",
+  "Vault": "class",
+  "VaultError": "class",
+  "available": "() -> 'bool'",
+  "self_check": "() -> 'Dict[str, object]'"
+ },
  "aurora.security": {
   "assert_safe": "(payload: str, what: str = 'payload') -> str",
   "contains_secret": "(text: str, secrets: Optional[Iterable[str]] = None) -> bool",
@@ -193,5 +227,19 @@
   "drift_week": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'",
   "model_cards": "() -> 'Dict[str, Any]'",
   "order_lifecycle": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+ },
+ "aurora.web.i18n": {
+  "bundle": "(locale: 'str' = 'fa') -> 'Dict[str, object]'",
+  "is_rtl": "(locale: 'str') -> 'bool'",
+  "missing_keys": "() -> 'Dict[str, List[str]]'",
+  "supported": "() -> 'List[Dict[str, object]]'",
+  "translate": "(key: 'str', locale: 'str' = 'fa') -> 'str'"
+ },
+ "aurora.web.onboarding_api": {
+  "assess": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'",
+  "assessment_form": "(locale: 'str' = 'fa') -> 'Dict[str, Any]'",
+  "identity_check": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'",
+  "languages": "() -> 'Dict[str, Any]'",
+  "proposal": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'"
  }
 }

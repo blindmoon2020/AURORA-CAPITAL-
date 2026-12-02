@@ -94,9 +94,17 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
     if method == "GET" and path == "/health":
         return _json(200, api.health()).with_security()
 
-    if method == "GET" and path == "/":
+    if method == "GET" and path.split("?")[0] == "/":
+        from aurora.web import i18n
         from aurora.web.dashboard import render
-        return Response(200, render(), {"Content-Type": "text/html; charset=utf-8"}).with_security()
+        query = path.split("?", 1)[1] if "?" in path else ""
+        locale = i18n.DEFAULT_LOCALE
+        for part in query.split("&"):
+            if part.startswith("lang="):
+                candidate = part.split("=", 1)[1]
+                locale = candidate if candidate in i18n.LOCALES else i18n.DEFAULT_LOCALE
+        return Response(200, render(locale),
+                        {"Content-Type": "text/html; charset=utf-8"}).with_security()
 
     if path not in PUBLIC_PATHS:
         token = headers.get("authorization", "")
@@ -143,6 +151,30 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
             except Exception:
                 pass
         return _json(200, {"ok": True}).with_security()
+
+    if method == "GET" and path == "/api/languages":
+        from aurora.web import onboarding_api
+        return _json(200, onboarding_api.languages()).with_security()
+
+    if method == "GET" and path == "/api/assessment":
+        from aurora.web import onboarding_api
+        return _json(200, onboarding_api.assessment_form()).with_security()
+
+    if method == "POST" and path in ("/api/assess", "/api/identity", "/api/proposal"):
+        from aurora.web import onboarding_api
+        try:
+            payload = json.loads(body or "{}")
+        except json.JSONDecodeError:
+            return _json(400, {"error": "بدنه درخواست JSON معتبر نیست"}).with_security()
+        if not isinstance(payload, dict):
+            return _json(400, {"error": "بدنه درخواست باید شیء JSON باشد"}).with_security()
+        handler = {"/api/assess": onboarding_api.assess,
+                   "/api/identity": onboarding_api.identity_check,
+                   "/api/proposal": onboarding_api.proposal}[path]
+        try:
+            return _json(200, handler(payload)).with_security()
+        except (ValueError, KeyError, TypeError) as exc:
+            return _json(400, {"error": str(exc)}).with_security()
 
     if method == "GET" and path == "/api/model-cards":
         from aurora.web import endpoints

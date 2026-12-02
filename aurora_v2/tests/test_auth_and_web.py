@@ -110,7 +110,7 @@ class RoutingTests(unittest.TestCase):
     def test_the_dashboard_renders_without_a_session(self):
         res = webapp.handle("GET", "/")
         self.assertEqual(res.status, 200)
-        self.assertIn("AURORA", res.body)
+        self.assertIn('data-app="AURORA"', res.body)
         self.assertIn('dir="rtl"', res.body)
 
     def test_a_client_endpoint_without_a_token_is_refused(self):
