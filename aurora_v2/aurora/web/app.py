@@ -101,6 +101,12 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
     if len(body.encode("utf-8")) > MAX_BODY_BYTES:
         return _json(413, {"error": "حجم درخواست بیش از حد مجاز است"}).with_security()
 
+    if method == "GET" and path in ("/manifest.webmanifest", "/sw.js", "/install",
+                                    "/icon-192.svg", "/icon-512.svg"):
+        from aurora.web import mobile
+        ctype, body = mobile.routes()[path]
+        return Response(200, body, {"Content-Type": ctype}).with_security()
+
     if method == "GET" and path == "/health":
         return _json(200, api.health()).with_security()
 
