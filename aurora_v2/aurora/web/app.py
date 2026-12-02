@@ -38,7 +38,7 @@ SECURITY_HEADERS: Dict[str, str] = {
     "Cache-Control": "no-store",
 }
 
-PUBLIC_PATHS = {"/health", "/", "/api/questionnaire", "/api/login"}
+PUBLIC_PATHS = {"/health", "/", "/login", "/api/questionnaire", "/api/login"}
 
 
 @dataclass
@@ -75,6 +75,16 @@ class RateLimiter:
         return True
 
 
+def _cookie_token(headers: Dict[str, str]) -> str:
+    """The session cookie is HttpOnly, so page navigation can carry a session the JS cannot read."""
+    raw = headers.get("cookie") or ""
+    for part in raw.split(";"):
+        name, _, value = part.strip().partition("=")
+        if name == "aurora_session":
+            return value.strip()
+    return ""
+
+
 def _json(status: int, payload: Dict[str, Any]) -> Response:
     return Response(status, json.dumps(payload, ensure_ascii=False),
                     {"Content-Type": "application/json; charset=utf-8"})
@@ -106,8 +116,25 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
         return Response(200, render(locale),
                         {"Content-Type": "text/html; charset=utf-8"}).with_security()
 
+    if method == "GET" and path.split("?")[0] == "/login":
+        from aurora.web import login as login_page
+        return Response(200, login_page.render(),
+                        {"Content-Type": "text/html; charset=utf-8"}).with_security()
+
+    if method == "GET" and path.split("?")[0] == "/app":
+        from aurora.web import portal
+        token = _cookie_token(headers)
+        if auth is None or not token:
+            return Response(303, "", {"Location": "/login"}).with_security()
+        try:
+            auth.authenticate(token)
+        except PermissionError:
+            return Response(303, "", {"Location": "/login"}).with_security()
+        return Response(200, portal.render(),
+                        {"Content-Type": "text/html; charset=utf-8"}).with_security()
+
     if path not in PUBLIC_PATHS:
-        token = headers.get("authorization", "")
+        token = headers.get("authorization", "") or _cookie_token(headers)
         if token.lower().startswith("bearer "):
             token = token[7:]
         if auth is None:
@@ -141,7 +168,10 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
                                payload.get("totp"))
         except PermissionError as exc:
             return _json(401, {"error": str(exc)}).with_security()
-        return _json(200, {"token": token, "token_type": "bearer"}).with_security()
+        response = _json(200, {"token": token, "token_type": "bearer"}).with_security()
+        response.headers["Set-Cookie"] = (
+            f"aurora_session={token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=3600")
+        return response
 
     if method == "POST" and path == "/api/logout":
         token = (headers.get("authorization") or "")[7:].strip()
@@ -150,7 +180,10 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
                 auth.logout(token)
             except Exception:
                 pass
-        return _json(200, {"ok": True}).with_security()
+        response = _json(200, {"ok": True}).with_security()
+        response.headers["Set-Cookie"] = (
+            "aurora_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0")
+        return response
 
     if method == "GET" and path == "/api/languages":
         from aurora.web import onboarding_api

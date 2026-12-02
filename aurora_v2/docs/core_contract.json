@@ -71,6 +71,14 @@
   "Database": "class",
   "scaling_note": "(writers_per_second: 'float' = 0.0) -> 'Tuple[str, str]'"
  },
+ "aurora.execution.broker": {
+  "BrokerAck": "class",
+  "BrokerRouter": "class",
+  "ManualTicketBroker": "class",
+  "PaperBroker": "class",
+  "reconcile": "(tickets: 'Sequence[BrokerAck]', reported: 'Dict[str, Dict[str, object]]') -> 'List[Dict[str, object]]'",
+  "venue_of": "(symbol: 'str') -> 'str'"
+ },
  "aurora.execution.fill_capture": {
   "CaptureReport": "class",
   "MatchedFill": "class",
@@ -235,11 +243,17 @@
   "supported": "() -> 'List[Dict[str, object]]'",
   "translate": "(key: 'str', locale: 'str' = 'fa') -> 'str'"
  },
+ "aurora.web.login": {
+  "render": "(locale: 'str' = 'fa') -> 'str'"
+ },
  "aurora.web.onboarding_api": {
   "assess": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'",
   "assessment_form": "(locale: 'str' = 'fa') -> 'Dict[str, Any]'",
   "identity_check": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'",
   "languages": "() -> 'Dict[str, Any]'",
   "proposal": "(payload: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+ },
+ "aurora.web.portal": {
+  "render": "(locale: 'str' = 'fa') -> 'str'"
  }
 }
