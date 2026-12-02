@@ -12,7 +12,10 @@ _STRINGS = {
     "fa": {"title": "ورود به آرورا", "user": "شناسه کاربری", "pass": "رمز عبور",
            "code": "کد تأیید دومرحله‌ای (اختیاری)", "submit": "ورود",
            "note": "ارتباط شما رمزنگاری‌شده است. رمز عبور هرگز در مرورگر ذخیره نمی‌شود.",
-           "back": "بازگشت به صفحه اصلی"},
+           "back": "بازگشت به صفحه اصلی",
+           "reg_title": "ساخت حساب تازه", "reg_btn": "ثبت‌نام",
+           "have": "حساب دارید؟ ورود", "none": "حساب ندارید؟ ثبت‌نام",
+           "hint": "رمز باید دست‌کم ۱۰ نویسه و شامل حرف و رقم باشد."},
     "en": {"title": "Sign in to AURORA", "user": "User ID", "pass": "Password",
            "code": "Two-factor code (optional)", "submit": "Sign in",
            "note": "Your connection is encrypted. The password is never stored in the browser.",
@@ -68,6 +71,31 @@ f.addEventListener('submit', async (ev) => {
     err.textContent = 'network error';
   } finally { btn.disabled = false; }
 });
+
+document.getElementById('swap').addEventListener('click', (ev) => {
+  ev.preventDefault();
+  const login = document.getElementById('f'), reg = document.getElementById('r');
+  const showReg = reg.style.display === 'none';
+  reg.style.display = showReg ? 'block' : 'none';
+  login.style.display = showReg ? 'none' : 'block';
+  document.getElementById('swap').textContent = showReg ? 'حساب دارید؟ ورود' : 'حساب ندارید؟ ثبت‌نام';
+});
+
+document.getElementById('r').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const re = document.getElementById('re');
+  re.textContent = '';
+  const res = await fetch('/api/register', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      user_id: document.getElementById('ru').value.trim(),
+      password: document.getElementById('rp').value
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) { re.textContent = data.error || 'registration failed'; return; }
+  re.textContent = 'حساب ساخته شد؛ حالا وارد شوید.';
+});
 """
 
 
@@ -92,6 +120,18 @@ def render(locale: str = i18n.DEFAULT_LOCALE) -> str:
     <button id="b" type="submit">{t['submit']}</button>
     <div class="err" id="e" role="alert"></div>
   </form>
+  <form id="r" autocomplete="on" novalidate style="display:none">
+    <label for="ru">{t['user']}</label>
+    <input id="ru" autocomplete="username" required>
+    <label for="rp">{t['pass']}</label>
+    <input id="rp" type="password" autocomplete="new-password" required>
+    <button id="rb" type="submit">{t['reg_btn']}</button>
+    <div class="hint">{t['hint']}</div>
+    <div class="err" id="re" role="alert"></div>
+  </form>
+  <div style="margin-top:12px;text-align:center">
+    <a href="#" id="swap">{t['none']}</a>
+  </div>
   <div class="note">{t['note']}</div>
   <div style="margin-top:10px"><a href="/">{t['back']}</a></div>
 </main><script>{_JS}</script></body></html>"""

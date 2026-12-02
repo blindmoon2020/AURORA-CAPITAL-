@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-app="AURORA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آرورا · محیط دمو</title>
+<style>
+:root{--bg:#0b0f14;--panel:#131a23;--line:#222c38;--ink:#e8eef6;--muted:#8b98a9;
+--accent:#3b82f6;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;line-height:1.75}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,15,20,.95);z-index:5}
+.brand{font-weight:700;font-size:16px}.brand small{color:var(--muted);font-weight:400;font-size:12px;margin-inline-start:8px}
+.badge{font-size:11px;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:2px 10px}
+main{max-width:960px;margin:0 auto;padding:22px 16px 70px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 12px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--line);background:#0e141c;color:var(--ink);font:inherit}
+button{padding:11px 16px;border:0;border-radius:9px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.q{border-bottom:1px solid var(--line);padding:10px 0}
+.q:last-child{border:0}
+.q p{margin:0 0 6px;font-size:13.5px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts label{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;
+color:var(--ink);cursor:pointer;margin:0}
+.opts input{display:none}
+.opts input:checked+span{color:var(--accent);font-weight:600}
+.opts label:has(input:checked){border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--muted);font-weight:500}
+.kpi{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi div{background:#0e141c;border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:18px}
+.muted{color:var(--muted);font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;border:1px solid var(--line)}
+.ok{color:var(--good);border-color:var(--good)}.warn{color:var(--warn);border-color:var(--warn)}
+.err{color:var(--bad);font-size:12.5px;min-height:18px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">آرورا <small>پلتفرم سرمایه‌گذاری و معاملات</small></div>
+  <span class="badge">محیط دمو · داده نمونه</span>
+</header>
+<main>
+  <section class="card" id="loginCard">
+    <h2>ورود به محیط دمو</h2>
+    <p class="muted">این نسخه برای نمایش به مشتری است و روی همین مرورگر کار می‌کند؛ داده‌ای به سرور نمی‌رود.
+      در نسخه واقعی همین مسیر با ثبت‌نام، رمز و احراز هویت دومرحله‌ای محافظت می‌شود.</p>
+    <div class="row">
+      <div><label for="u">شناسه نمایشی</label><input id="u" value="demo.client" autocomplete="username"></div>
+      <div><label for="p">رمز نمایشی</label><input id="p" type="password" value="demo-pass-2026"></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button id="enter">ورود به دمو</button>
+      <button class="ghost" id="skip">مشاهده بدون ورود</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <section class="card">
+      <h2>گام ۱ · ارزیابی روانشناسی مالی</h2>
+      <p class="muted">۱۲ پرسش از ۲۴ پرسش نسخه کامل. تا پاسخ‌ها کامل نشود، گام بعد باز نمی‌شود.</p>
+      <div id="quiz"></div>
+      <button id="scoreBtn" style="margin-top:14px">محاسبه رتبه</button>
+      <div class="err" id="quizErr"></div>
+    </section>
+
+    <section class="card hidden" id="segCard">
+      <h2>گام ۲ · دسته‌بندی شما</h2>
+      <div class="kpi">
+        <div><span class="muted">دسته</span><b id="segName">—</b></div>
+        <div><span class="muted">امتیاز کل</span><b id="segScore">—</b></div>
+        <div><span class="muted">سقف دارایی پرریسک</span><b id="segCap">—</b></div>
+        <div><span class="muted">بازبینی</span><b id="segReview">—</b></div>
+      </div>
+      <div id="flags" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card hidden" id="kycCard">
+      <h2>گام ۳ · احراز هویت</h2>
+      <p class="muted">در نسخه واقعی: کد ملی با چکسام، تاریخ تولد برای سن قانونی، مدرک با تاریخ انقضا،
+        کارت با الگوریتم Luhn، و پایش تحریم که تا اتصال سرویس «نامشخص» گزارش می‌شود.</p>
+      <div class="row">
+        <div><label for="nid">کد ملی (نمایشی)</label><input id="nid" value="0012345679" inputmode="numeric"></div>
+        <div><label for="dob">سال تولد</label><input id="dob" value="1370" inputmode="numeric"></div>
+      </div>
+      <button id="kycBtn" style="margin-top:14px">بررسی</button>
+      <div id="kycOut" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card hidden" id="capCard">
+      <h2>گام ۴ · سرمایه و ارز</h2>
+      <div class="row">
+        <div><label for="cap">مبلغ سرمایه</label><input id="cap" value="500000000" inputmode="numeric"></div>
+        <div><label for="cur">ارز</label><select id="cur"></select></div>
+      </div>
+      <button id="planBtn" style="margin-top:14px">دریافت پیشنهاد سبد</button>
+      <div class="err" id="capErr"></div>
+    </section>
+
+    <section class="card hidden" id="planCard">
+      <h2>گام ۵ · مدل‌های پیشنهادی</h2>
+      <div id="plans"></div>
+      <h2 style="margin-top:18px">ترکیب سبد انتخابی</h2>
+      <div id="chart"></div>
+      <div id="holdings" style="margin-top:12px"></div>
+      <h2 style="margin-top:18px">ژورنال معاملات (نمونه)</h2>
+      <div id="journal"></div>
+      <p class="muted" style="margin-top:14px">هیچ بازدهی تضمین نمی‌شود. این ارقام نمونه‌اند و
+        پیشنهاد با دلیل هستند، نه وعده سود.</p>
+    </section>
+  </section>
+</main>
+<script>
+const QS = [
+  ["q1","اگر سبد شما یک ماه ۲۰٪ افت کند چه می‌کنید؟",["همه را می‌فروشم","بخشی را می‌فروشم","نگه می‌دارم","بیشتر می‌خرم"]],
+  ["q2","سابقه سرمایه‌گذاری شما؟",["کمتر از ۱ سال","۱ تا ۳ سال","۳ تا ۷ سال","بیش از ۷ سال"]],
+  ["q3","افق زمانی این سرمایه؟",["کمتر از ۶ ماه","۶ تا ۱۲ ماه","۱ تا ۳ سال","بیش از ۳ سال"]],
+  ["q4","هدف اصلی شما؟",["حفظ اصل پول","رشد آرام","رشد بلندمدت","بیشترین رشد"]],
+  ["q5","اگر خبر بدی درباره یک سهم بخوانید؟",["فوری می‌فروشم","بررسی می‌کنم","صبر می‌کنم","موقعیت خرید می‌بینم"]],
+  ["q6","واکنش شما به سود سریع؟",["فوری نقد می‌کنم","بخشی نقد","نگه می‌دارم","افزایش می‌دهم"]],
+  ["q7","چقدر برنامه مکتوب دارید؟",["هیچ","ذهنی","نوشته‌ام","نوشته و مرور می‌کنم"]],
+  ["q8","افت چند درصدی باعث بی‌خوابی می‌شود؟",["۵٪","۱۰٪","۲۰٪","بیش از ۳۰٪"]],
+  ["q9","پس‌انداز اضطراری چند ماه؟",["کمتر از ۱ ماه","۱ تا ۳ ماه","۳ تا ۶ ماه","بیش از ۶ ماه"]],
+  ["q10","تأثیر توصیه دوستان؟",["زیاد","متوسط","کم","تصمیم خودم را دارم"]],
+  ["q11","ترجیح شما در ابزار؟",["فقط سپرده","صندوق و اوراق","سهام و ETF","ارز دیجیتال هم"]],
+  ["q12","اگر بازار دو سال بی‌بازده بماند؟",["رها می‌کنم","کم می‌کنم","ادامه می‌دهم","بیشتر می‌کنم"]]
+];
+const SEGMENTS = [
+  {key:"preservation",name:"حفظ سرمایه",min:0,max:20,cap:.20,review:30,dd:.08},
+  {key:"cautious",name:"محتاط",min:20,max:40,cap:.35,review:30,dd:.10},
+  {key:"balanced",name:"متعادل",min:40,max:60,cap:.55,review:30,dd:.15},
+  {key:"growth",name:"رشدگرا",min:60,max:80,cap:.75,review:14,dd:.18},
+  {key:"aggressive",name:"تهاجمی",min:80,max:101,cap:.90,review:14,dd:.22}
+];
+const MODELS = {
+  preservation:[["capital_guard","نگهبان سرمایه",{fixed_income:.55,commodity:.15,equity:.15,cash:.15}],
+                ["income_core","هسته درآمدی",{fixed_income:.45,equity:.25,commodity:.15,cash:.15}]],
+  cautious:[["balanced_lite","متعادل سبک",{fixed_income:.40,equity:.30,commodity:.18,cash:.12}],
+            ["income_core","هسته درآمدی",{fixed_income:.50,equity:.22,commodity:.16,cash:.12}]],
+  balanced:[["balanced_core","متعادل هسته",{equity:.45,fixed_income:.25,commodity:.18,other:.02,cash:.10}],
+            ["growth_lite","رشد سبک",{equity:.50,fixed_income:.20,commodity:.18,other:.02,cash:.10}]],
+  growth:[["growth","رشد",{equity:.55,fixed_income:.18,commodity:.15,other:.02,cash:.10}],
+          ["global_equity","سهام جهانی",{equity:.60,fixed_income:.15,commodity:.13,other:.02,cash:.10}]],
+  aggressive:[["aggressive_growth","رشد تهاجمی",{equity:.62,commodity:.14,crypto:.06,other:.03,cash:.15}],
+              ["global_equity","سهام جهانی",{equity:.65,commodity:.12,crypto:.03,other:.03,cash:.17}]]
+};
+const POOLS = {
+  equity:[["AAPL","اپل","XNAS"],["MSFT","مایکروسافت","XNAS"],["SPY","ETF S&P500","XNYS"],["VOO","ETF ونگارد","XNYS"]],
+  fixed_income:[["TLT","ETF اوراق ۲۰ساله","XNAS"],["BND","ETF اوراق کل","XNAS"]],
+  commodity:[["GLD","ETF طلا","XNYS"],["SLV","ETF نقره","XNYS"]],
+  crypto:[["BTC","بیت‌کوین","XCRYPTO"],["ETH","اتریوم","XCRYPTO"]],
+  other:[["IGLD","طلا جهانی","XNAS"]],
+  cash:[["CASH","نقد","—"]]
+};
+const CURRENCIES = [["IRR","ریال ایران"],["AED","درهم امارات"],["SAR","ریال عربستان"],
+  ["IQD","دینار عراق"],["USD","دلار آمریکا"],["EUR","یورو"],["CHF","فرانک سوئیس"],
+  ["USDT","تتر"],["USDC","استیبل‌کوین USDC"]];
+const JOURNAL = [["۱۴۰۵/۰۹/۰۸","SPY","خرید","۱۸.۲٪","تأیید دروازه ریسک"],
+  ["۱۴۰۵/۰۹/۰۸","GLD","افزودن","۶.۰٪","پوشش تورم"],
+  ["۱۴۰۵/۰۹/۰۲","TLT","کاهش","۴.۵٪","افزایش نرخ بهره"],
+  ["۱۴۰۵/۰۸/۲۶","BTC","خرید","۲.۰٪","سقف رمزارز دسته"]];
+let profile = null;
+
+function buildQuiz(){
+  const box = document.getElementById('quiz');
+  box.innerHTML = QS.map(([id,text,opts]) =>
+    '<div class="q"><p>'+text+'</p><div class="opts">' +
+    opts.map((o,i)=>'<label><input type="radio" name="'+id+'" value="'+i+'"><span>'+o+'</span></label>').join('') +
+    '</div></div>').join('');
+}
+function buildCurrencies(){
+  const sel = document.getElementById('cur');
+  sel.innerHTML = CURRENCIES.map(([c,n])=>'<option value="'+c+'">'+n+' ('+c+')</option>').join('');
+}
+function score(){
+  const vals = [];
+  for (const [id] of QS){
+    const pick = document.querySelector('input[name="'+id+'"]:checked');
+    if (!pick) { document.getElementById('quizErr').textContent = 'همه پرسش‌ها را پاسخ دهید'; return null; }
+    vals.push(Number(pick.value));
+  }
+  const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+  const total = Math.round(mean/3*100);
+  const seg = SEGMENTS.find(s=>total>=s.min && total<s.max) || SEGMENTS[2];
+  return {total, seg, vals};
+}
+function renderProfile(p){
+  profile = p;
+  document.getElementById('segName').textContent = p.seg.name;
+  document.getElementById('segScore').textContent = p.total + ' از ۱۰۰';
+  document.getElementById('segCap').textContent = Math.round(p.seg.cap*100) + '٪';
+  document.getElementById('segReview').textContent = p.seg.review + ' روز';
+  const flags = [];
+  if (p.vals[0] <= 1) flags.push('در افت بازار تمایل به فروش: سقف نقد بالاتر اعمال شد');
+  if (p.vals[6] <= 1) flags.push('نبود برنامه مکتوب: پیشنهاد با قید بازبینی ماهانه');
+  if (p.vals[9] <= 1) flags.push('تأثیرپذیری از جمع: هشدار توصیه‌های بیرونی');
+  document.getElementById('flags').innerHTML = flags.length
+    ? flags.map(f=>'<span class="pill warn">'+f+'</span>').join(' ')
+    : '<span class="pill ok">هیچ پرچم رفتاری فعال نیست</span>';
+  document.getElementById('segCard').classList.remove('hidden');
+  document.getElementById('kycCard').classList.remove('hidden');
+}
+function checkKyc(){
+  const nid = (document.getElementById('nid').value || '').replace(/\D/g,'');
+  const dob = Number(document.getElementById('dob').value || 0);
+  const out = [];
+  out.push(['طول کد ملی ۱۰ رقم', nid.length === 10]);
+  let sum = 0;
+  for (let i=0;i<9;i++) sum += Number(nid[i]) * (10-i);
+  const r = sum % 11, check = Number(nid[9] || -1);
+  out.push(['چکسام کد ملی', (r < 2 && check === r) || (r >= 2 && check === 11-r)]);
+  out.push(['سن قانونی (۱۸+)', dob > 0 && (1405 - dob) >= 18]);
+  out.push(['پایش تحریم و PEP', null]);
+  document.getElementById('kycOut').innerHTML = out.map(([name, ok]) =>
+    '<div><span class="pill '+(ok===null?'warn':(ok?'ok':''))+'">'+(ok===null?'نامشخص':(ok?'تأیید':'رد'))+
+    '</span> '+name+'</div>').join('');
+  document.getElementById('capCard').classList.remove('hidden');
+}
+function plan(){
+  const cap = Number((document.getElementById('cap').value||'0').replace(/[^\d]/g,''));
+  const cur = document.getElementById('cur').value;
+  if (!cap) { document.getElementById('capErr').textContent='مبلغ سرمایه را وارد کنید'; return; }
+  const models = MODELS[profile.seg.key] || MODELS.balanced;
+  document.getElementById('plans').innerHTML = models.map(([key,name,w])=>{
+    const risky = (w.equity||0)+(w.commodity||0)+(w.crypto||0)+(w.other||0);
+    return '<div class="card" style="margin:0 0 10px"><b>'+name+'</b> <span class="pill">'+key+'</span>'+
+      '<div class="muted">دارایی پرریسک '+Math.round(risky*100)+'٪ · سقف دسته '+Math.round(profile.seg.cap*100)+'٪</div></div>';
+  }).join('');
+  const chosen = models[0][2];
+  const rows = [];
+  for (const cls of Object.keys(chosen)){
+    const weight = chosen[cls];
+    const names = POOLS[cls] || [];
+    const each = weight / names.length;
+    names.forEach(([sym,nm,venue]) => rows.push([sym,nm,venue,each,cap*each]));
+  }
+  const maxW = Math.max(...rows.map(r=>r[3]));
+  document.getElementById('chart').innerHTML = rows.filter(r=>r[0]!=='CASH').map(r=>{
+    const w = Math.round(r[3]/maxW*100);
+    return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">'+
+      '<span style="width:70px;font-size:12px">'+r[0]+'</span>'+
+      '<span style="flex:1;height:10px;background:#0e141c;border-radius:6px;overflow:hidden">'+
+      '<span style="display:block;height:100%;width:'+w+'%;background:var(--accent)"></span></span>'+
+      '<span class="muted" style="width:56px;text-align:end">'+(r[3]*100).toFixed(1)+'٪</span></div>';
+  }).join('');
+  document.getElementById('holdings').innerHTML =
+    '<table><thead><tr><th>نماد</th><th>نام</th><th>بورس</th><th>وزن</th><th>مبلغ ('+cur+')</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]*100).toFixed(1)+'٪</td><td>'+
+      Math.round(r[4]).toLocaleString('fa-IR')+'</td></tr>').join('')+'</tbody></table>'+
+    '<p class="muted">قیمت لحظه‌ای در این دمو وصل نیست؛ در نسخه واقعی قیمت و مقدار از API می‌آید.</p>';
+  document.getElementById('journal').innerHTML =
+    '<table><thead><tr><th>تاریخ</th><th>نماد</th><th>اقدام</th><th>وزن</th><th>دلیل</th></tr></thead><tbody>'+
+    JOURNAL.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  document.getElementById('planCard').classList.remove('hidden');
+}
+document.getElementById('enter').addEventListener('click', ()=>{
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value;
+  if (u.length < 3 || p.length < 6){
+    document.getElementById('loginErr').textContent = 'شناسه یا رمز نمایشی کوتاه است';
+    return;
+  }
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+});
+document.getElementById('skip').addEventListener('click', ()=>{
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+});
+document.getElementById('scoreBtn').addEventListener('click', ()=>{
+  document.getElementById('quizErr').textContent = '';
+  const p = score();
+  if (p) renderProfile(p);
+});
+document.getElementById('kycBtn').addEventListener('click', checkKyc);
+document.getElementById('planBtn').addEventListener('click', plan);
+buildQuiz(); buildCurrencies();
+</script>
+</body></html>

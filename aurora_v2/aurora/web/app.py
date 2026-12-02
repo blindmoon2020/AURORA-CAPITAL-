@@ -38,7 +38,7 @@ SECURITY_HEADERS: Dict[str, str] = {
     "Cache-Control": "no-store",
 }
 
-PUBLIC_PATHS = {"/health", "/", "/login", "/api/questionnaire", "/api/login"}
+PUBLIC_PATHS = {"/health", "/", "/login", "/api/questionnaire", "/api/login", "/api/register"}
 
 
 @dataclass
@@ -172,6 +172,22 @@ def handle(method: str, path: str, body: str = "", headers: Optional[Dict[str, s
         response.headers["Set-Cookie"] = (
             f"aurora_session={token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=3600")
         return response
+
+    if method == "POST" and path == "/api/register":
+        if auth is None or not hasattr(auth, "register"):
+            return _json(503, {"error": "ثبت‌نام در این پیکربندی فعال نیست"}).with_security()
+        try:
+            payload = json.loads(body or "{}")
+        except json.JSONDecodeError:
+            return _json(400, {"error": "بدنه درخواست JSON معتبر نیست"}).with_security()
+        if not isinstance(payload, dict):
+            return _json(400, {"error": "بدنه درخواست باید شیء JSON باشد"}).with_security()
+        try:
+            auth.register(str(payload.get("user_id", "")), str(payload.get("password", "")))
+        except ValueError as exc:
+            return _json(400, {"error": str(exc)}).with_security()
+        return _json(201, {"ok": True,
+                           "user_id": str(payload.get("user_id", "")).strip().lower()}).with_security()
 
     if method == "POST" and path == "/api/logout":
         token = (headers.get("authorization") or "")[7:].strip()

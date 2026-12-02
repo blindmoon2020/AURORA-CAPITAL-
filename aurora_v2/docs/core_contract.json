@@ -123,10 +123,22 @@
   "reconcile": "(expected: Dict[str, float], actual: Dict[str, float], cash_expected: Optional[float] = None, cash_actual: Optional[float] = None, unit_tolerance: float = 1e-06, cash_tolerance: float = 0.01) -> aurora.execution.reconcile.Reconciliation",
   "require_clean": "(rep: aurora.execution.reconcile.Reconciliation) -> None"
  },
+ "aurora.governance.benchmark": {
+  "Reference": "class",
+  "by_status": "(status: 'str') -> 'List[Reference]'",
+  "counts": "() -> 'dict'",
+  "render_markdown": "() -> 'str'"
+ },
  "aurora.governance.model_card": {
   "Metrics": "class",
   "ModelCard": "class",
   "aurora_trend_card": "(created: 'str' = '2026-12-01') -> 'ModelCard'"
+ },
+ "aurora.governance.status": {
+  "collect": "() -> 'Dict[str, Any]'",
+  "count_tests": "(start: 'str' = 'tests') -> 'int'",
+  "render_markdown": "(data: 'Dict[str, Any] | None' = None) -> 'str'",
+  "write": "(path: 'str' = 'docs/STATUS.md') -> 'str'"
  },
  "aurora.monitoring.drift": {
   "Alert": "class",
@@ -201,6 +213,10 @@
   "pseudonym": "(value: str, namespace: str = 'default') -> str",
   "redact": "(text: str) -> str",
   "safe_export": "(rows: Sequence[Dict[str, str]], schema: Sequence[aurora.privacy.Field], allow: Sequence[str] = ('public', 'internal')) -> List[Dict[str, str]]"
+ },
+ "aurora.saas.auth_store": {
+  "AuthStore": "class",
+  "password_problem": "(password: 'str') -> 'Optional[str]'"
  },
  "aurora.saas.kyc": {
   "Check": "class",
