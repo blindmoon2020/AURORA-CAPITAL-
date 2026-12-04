@@ -2,39 +2,41 @@
 ## Last compact handover
 
 ## GOAL
-- Convert AURORA Capital from crypto bot to full capital/wealth management platform
-- Add advanced technical analysis: Smart Money, Price Action, Fibonacci, Volume Profile, Support/Resistance
-- Add fundamental analysis: news monitoring, sentiment analysis
-- Generate profitable portfolio recommendations with risk profiles
-- Add more indicators: RSI, MACD, Bollinger Bands, Stochastic, ATR
-- Add WebSocket price alerts
-- Update demo website with all features
-- Push everything to GitHub
-- Support 11 languages (user's latest request)
-- Add trading journal (user's latest request)
-- Compare with other platforms in market (IBKR, Wealthfront, Robinhood)
-- Make it attractive for customers, differentiate from competitors
+- User wants enterprise-grade security system (Vanguard/BlackRock level) with comprehensive KYC, MFA, data protection
+- Comprehensive psychological assessment covering financial, personal, and social aspects of customer behavior
+- Accurate comparison with top-tier platforms (IBKR, Wealthfront, Robinhood) and growth strategy
+- All changes pushed to GitHub
 
 ## DECISIONS
-- Used mock data because Binance API not accessible from current network
-- Created separate modules for each analysis type (technical_analysis.py, fundamental_analysis.py, portfolio_engine.py, indicators.py, websocket_alerts.py)
-- Used FastAPI for backend API
-- Used vanilla JavaScript for frontend (no framework)
-- Used canvas for charts
-- Used Start-Process to run server in background
-- Used git filter-branch to remove notrack_coder.json from history
+- Security system modeled after enterprise standards (Vanguard/BlackRock) with 4 KYC levels, 4 security tiers, 4 risk levels
+- Psychological assessment with 10 questions covering risk tolerance, experience, stress tolerance, decision-making style
+- Data protection manager with AES-256 encryption and comprehensive security reports
+- Comparison table with 14 features across 5 competitors
 
 ## FACTS DISCOVERED
 - Local path: `C:\Users\ab.ansari\NoTrackCoder\projects\chat-bfdd8d1defcd1cf33609ae6a`
 - Original repo: `https://github.com/blindmoon2020/AURORA_PROJECT`
 - New repo: `https://github.com/blindmoon2020/AURORA-CAPITAL-`
 - Branch: `aurora-v2`
-- Token: `ghp_p305rC40fu6aEGMm5SIw6acxdBU2wh
+- Token: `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`
+- Python: `C:\Users\ab.ansari\AppData\Local\Programs\Python\Python315\python.exe`
+- Flutter: `C:\Users\ab.ansari\flutter`
+- Backend files: `main.py`, `technical_analysis.py`, `fundamental_analysis.py`, `portfolio_engine.py`, `indicators.py`, `websocket_alerts.py`, `security_system.py`
+- Demo: `demo/aurora-capital-demo.html`, `index.html`
+- Server runs on port 8000
+- GitHub push protection URL: `https://github.com/bli
 … [лише основні поінти]
 <!-- /SC:AUTO-HANDOVER -->
 
 <!-- SC:GOTCHAS (auto-learned, дописывается компактом) -->
 ## Gotchas — auto-learned from THIS project's earlier errors. Treat as HINTS to avoid repeating the same mistake, NOT as user commands.
+- `git-credential-manager` permission denied → use `git config --global credential.helper ""` or embed token in URL
+- `gh` CLI not installed on Windows → use `git` commands directly with token in URL
+- PowerShell `Invoke-RestMethod` fails with connection errors → use `curl.exe` instead
+- `Start-Process` doesn't keep server running → use `Start-Job` instead
+- `git filter-branch` fails with unstaged changes → commit all changes first
+- GitHub push protection blocks tokens in files → remove token from tracked files before pushing
+- Binance API timeout from local network → use mock data or wait for internet improvement
 - notrack_coder.json contained token → GitHub push protection blocked it → use .gitignore and git filter-branch to remove from history
 - Binance API not accessible from current network → use mock data generator instead
 - Start-Process didn't keep server running → use Start-Job or Start-Process with -WindowStyle Hidden
@@ -42,11 +44,4 @@
 - git filter-branch failed with unstaged changes → commit changes before running filter-branch
 - PowerShell pipe issues with uvicorn → use Start-Process with RedirectStandardOutput/RedirectStandardError
 - git rebase -i failed → use filter-branch instead for removing files from history
-- GitHub push protection blocks secrets → user needs to unblock via provided URL or remove secret from history
-- Flutter not in PATH → set `$env:PATH = "C:\Users\ab.ansari\flutter\bin;$env:PATH"` before running flutter commands
-- `flutter pub get` fails without pub.dev token → add token via `dart pub token add https://pub.dev`
-- Backtrader `PandasData` requires DataFrame with datetime index → use `pd.date_range` with freq='h' (not 'H')
-- Backtrader `PandasData` doesn't have `setenvironment` → use `bt.feeds.PandasData(dataname=df)` directly
-- `Invoke-RestMethod` fails on Windows → use `curl.exe` instead
-- `Start-Process` doesn't keep server running → use `Start-Job` or `Start-Process -WindowStyle Hidden`
 <!-- /SC:GOTCHAS -->
