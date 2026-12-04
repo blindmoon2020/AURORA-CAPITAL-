@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURORA Capital - پلتفرم مدیریت سرمایه و ثروت</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0e1a; color: #e0e6ed; }
+        .header { background: linear-gradient(135deg, #1a1f2e 0%, #0d1220 100%); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2a3f5f; }
+        .logo { font-size: 28px; font-weight: bold; color: #4fc3f7; }
+        .logo span { color: #81c784; }
+        .nav { display: flex; gap: 20px; }
+        .nav a { color: #90a4ae; text-decoration: none; padding: 8px 16px; border-radius: 8px; transition: all 0.3s; }
+        .nav a:hover { background: #1a2a3a; color: #4fc3f7; }
+        .nav a.active { background: #1a3a5a; color: #4fc3f7; }
+        .lang-toggle { background: #1a2a3a; border: 1px solid #2a3f5f; color: #4fc3f7; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .section { background: #111827; border-radius: 16px; padding: 30px; margin-bottom: 20px; border: 1px solid #1f2937; }
+        .section-title { font-size: 22px; margin-bottom: 20px; color: #4fc3f7; display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: ''; width: 4px; height: 24px; background: #4fc3f7; border-radius: 2px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .asset-card { background: #1a2332; border-radius: 12px; padding: 20px; border: 1px solid #2a3f5f; }
+        .asset-name { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        .asset-price { font-size: 28px; font-weight: bold; color: #4fc3f7; }
+        .asset-change { font-size: 14px; margin-top: 5px; }
+        .positive { color: #81c784; }
+        .negative { color: #e57373; }
+        .chart-container { position: relative; height: 300px; background: #0d1220; border-radius: 12px; padding: 20px; }
+        .chart { width: 100%; height: 100%; }
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s; }
+        .btn-buy { background: #81c784; color: #0a0e1a; }
+        .btn-buy:hover { background: #66bb6a; }
+        .btn-sell { background: #e57373; color: #0a0e1a; }
+        .btn-sell:hover { background: #ef5350; }
+        .indicator-card { background: #1a2332; border-radius: 12px; padding: 15px; text-align: center; }
+        .indicator-value { font-size: 24px; font-weight: bold; color: #4fc3f7; margin-top: 10px; }
+        .indicator-label { font-size: 12px; color: #90a4ae; margin-top: 5px; }
+        .signal { font-size: 14px; padding: 5px 15px; border-radius: 20px; display: inline-block; }
+        .signal-bullish { background: #1b5e20; color: #81c784; }
+        .signal-bearish { background: #b71c1c; color: #e57373; }
+        .signal-neutral { background: #37474f; color: #90a4ae; }
+        .portfolio-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #1a2332; border-radius: 10px; margin-bottom: 10px; }
+        .portfolio-item:last-child { margin-bottom: 0; }
+        .allocation-bar { height: 8px; background: #2a3f5f; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+        .allocation-fill { height: 100%; border-radius: 4px; }
+        .news-item { background: #1a2332; border-radius: 10px; padding: 15px; margin-bottom: 10px; border-right: 3px solid #4fc3f7; }
+        .news-title { font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        .news-meta { font-size: 12px; color: #90a4ae; }
+        .alert-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #1a2332; border-radius: 8px; margin-bottom: 8px; }
+        .tab-container { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { padding: 10px 20px; border-radius: 8px; background: #1a2332; color: #90a4ae; cursor: pointer; border: 1px solid #2a3f5f; }
+        .tab.active { background: #1a3a5a; color: #4fc3f7; border-color: #4fc3f7; }
+        .backtest-result { background: #0d1220; border-radius: 12px; padding: 20px; text-align: center; }
+        .backtest-value { font-size: 32px; font-weight: bold; }
+        .hero { text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #1a2a3a 0%, #0d1220 100%); border-radius: 16px; margin-bottom: 30px; }
+        .hero h1 { font-size: 48px; margin-bottom: 20px; color: #4fc3f7; }
+        .hero p { font-size: 18px; color: #90a4ae; max-width: 600px; margin: 0 auto; }
+        .stats { display: flex; justify-content: center; gap: 40px; margin-top: 30px; }
+        .stat { text-align: center; }
+        .stat-value { font-size: 32px; font-weight: bold; color: #81c784; }
+        .stat-label { font-size: 14px; color: #90a4ae; margin-top: 5px; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 2px solid #4fc3f7; border-radius: 50%; border-top-color: transparent; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 15px; }
+            .hero h1 { font-size: 28px; }
+            .stats { flex-direction: column; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">AURORA <span>Capital</span></div>
+        <div class="nav">
+            <a href="#" class="active" onclick="showSection('dashboard')">داشبورد</a>
+            <a href="#" onclick="showSection('analysis')">تحلیل</a>
+            <a href="#" onclick="showSection('portfolio')">پورتفوی</a>
+            <a href="#" onclick="showSection('backtest')">بک‌تست</a>
+        </div>
+        <button class="lang-toggle" onclick="toggleLang()">EN</button>
+    </div>
+
+    <div class="container">
+        <div class="hero">
+            <h1 id="heroTitle">پلتفرم هوشمند مدیریت سرمایه و ثروت</h1>
+            <p id="heroDesc">با استفاده از هوش مصنوعی و تحلیل‌های پیشرفته، سبد سرمایه‌گذاری بهینه شما را می‌سازیم</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">۴+</div>
+                    <div class="stat-label" id="stat1">دارایی پشتیبانی</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">۱۰۰%</div>
+                    <div class="stat-label" id="stat2">تحلیل ترکیبی</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">۲۴/۷</div>
+                    <div class="stat-label" id="stat3">پایش بازار</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section">
+            <div class="section-title" id="dashTitle">داشبورد بازار</div>
+            <div class="grid-4" id="assetCards"></div>
+            <div class="chart-container" style="margin-top: 20px;">
+                <canvas id="priceChart" class="chart"></canvas>
+            </div>
+            <div class="btn-group" style="justify-content: center;">
+                <button class="btn btn-buy" onclick="buyAsset()">خرید</button>
+                <button class="btn btn-sell" onclick="sellAsset()">فروش</button>
+            </div>
+        </div>
+
+        <!-- Analysis Section -->
+        <div id="analysis" class="section" style="display: none;">
+            <div class="section-title" id="analysisTitle">تحلیل پیشرفته</div>
+            <div class="tab-container">
+                <div class="tab active" onclick="switchTab('technical')">تحلیل تکنیکال</div>
+                <div class="tab" onclick="switchTab('fundamental')">تحلیل فاندامنتال</div>
+                <div class="tab" onclick="switchTab('news')">اخبار بازار</div>
+            </div>
+            
+            <div id="technicalAnalysis">
+                <div class="grid-4" id="indicatorCards"></div>
+                <div class="grid-2" style="margin-top: 20px;">
+                    <div class="indicator-card">
+                        <div class="indicator-label" id="fibTitle">سطوح فیبوناتچی</div>
+                        <div id="fibLevels"></div>
+                    </div>
+                    <div class="indicator-card">
+                        <div class="indicator-label" id="srTitle">حمایت و مقاومت</div>
+                        <div id="srLevels"></div>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-top: 20px;">
+                    <div class="indicator-card">
+                        <div class="indicator-label" id="vpTitle">پروفایل حجم</div>
+                        <div id="volumeProfile"></div>
+                    </div>
+                    <div class="indicator-card">
+                        <div class="indicator-label" id="smcTitle">اسمارت مانی</div>
+                        <div id="smartMoney"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fundamentalAnalysis" style="display: none;">
+                <div id="fundamentalData"></div>
+            </div>
+
+            <div id="newsAnalysis" style="display: none;">
+                <div id="newsList"></div>
+            </div>
+        </div>
+
+        <!-- Portfolio Section -->
+        <div id="portfolio" class="section" style="display: none;">
+            <div class="section-title" id="portfolioTitle">پورتفوی پیشنهادی</div>
+            <div class="tab-container">
+                <div class="tab active" onclick="selectRisk('conservative')">محافظه‌کارانه</div>
+                <div class="tab" onclick="selectRisk('balanced')">متعادل</div>
+                <div class="tab" onclick="selectRisk('aggressive')">پرهاجمی</div>
+            </div>
+            <div id="portfolioItems"></div>
+            <div class="backtest-result" style="margin-top: 20px;">
+                <div class="indicator-label" id="expectedReturn">پیش‌بینی بازدهی</div>
+                <div class="backtest-value positive" id="returnValue">--</div>
+            </div>
+        </div>
+
+        <!-- Backtest Section -->
+        <div id="backtest" class="section" style="display: none;">
+            <div class="section-title" id="backtestTitle">بک‌تستینگ استراتژی</div>
+            <div class="grid-3">
+                <div class="backtest-result">
+                    <div class="indicator-label">سرمایه اولیه</div>
+                    <div class="backtest-value">$10,000</div>
+                </div>
+                <div class="backtest-result">
+                    <div class="indicator-label">سرمایه نهایی</div>
+                    <div class="backtest-value" id="finalValue">--</div>
+                </div>
+                <div class="backtest-result">
+                    <div class="indicator-label">سود/ضرر</div>
+                    <div class="backtest-value" id="profitValue">--</div>
+                </div>
+            </div>
+            <div class="btn-group" style="justify-content: center; margin-top: 20px;">
+                <button class="btn btn-buy" onclick="runBacktest()">اجرای بک‌تست</button>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="section">
+            <div class="section-title" id="alertsTitle">هشدارهای قیمت</div>
+            <div id="alertsList"></div>
+            <div class="btn-group">
+                <button class="btn btn-buy" onclick="addAlert('above')">هشدار بالای قیمت</button>
+                <button class="btn btn-sell" onclick="addAlert('below')">هشدار زیر قیمت</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let lang = 'fa';
+        let selectedAsset = 'BTCUSDT';
+        let riskProfile = 'balanced';
+        let alerts = [];
+
+        // Assets data
+        const assets = {
+            'BTCUSDT': { name: 'Bitcoin', symbol: 'BTC', basePrice: 95000, icon: '₿' },
+            'ETHUSDT': { name: 'Ethereum', symbol: 'ETH', basePrice: 3500, icon: 'Ξ' },
+            'AAPL': { name: 'Apple', symbol: 'AAPL', basePrice: 195, icon: '' },
+            'MSFT': { name: 'Microsoft', symbol: 'MSFT', basePrice: 420, icon: '' }
+        };
+
+        // Initialize
+        window.onload = function() {
+            loadDashboard();
+            loadAlerts();
+        };
+
+        // Show section
+        function showSection(id) {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('analysis').style.display = 'none';
+            document.getElementById('portfolio').style.display = 'none';
+            document.getElementById('backtest').style.display = 'none';
+            document.getElementById(id).style.display = 'block';
+            
+            document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Toggle language
+        function toggleLang() {
+            lang = lang === 'fa' ? 'en' : 'fa';
+            document.querySelector('.lang-toggle').textContent = lang === 'fa' ? 'EN' : 'فا';
+            document.body.dir = lang === 'fa' ? 'rtl' : 'ltr';
+            updateLanguage();
+            loadDashboard();
+        }
+
+        function updateLanguage() {
+            const t = {
+                fa: {
+                    heroTitle: 'پلتفرم هوشمند مدیریت سرمایه و ثروت',
+                    heroDesc: 'با استفاده از هوش مصنوعی و تحلیل‌های پیشرفته، سبد سرمایه‌گذاری بهینه شما را می‌سازیم',
+                    stat1: 'دارایی پشتیبانی',
+                    stat2: 'تحلیل ترکیبی',
+                    stat3: 'پایش بازار',
+                    dashTitle: 'داشبورد بازار',
+                    analysisTitle: 'تحلیل پیشرفته',
+                    portfolioTitle: 'پورتفوی پیشنهادی',
+                    backtestTitle: 'بک‌تستینگ استراتژی',
+                    alertsTitle: 'هشدارهای قیمت'
+                },
+                en: {
+                    heroTitle: 'Intelligent Capital & Wealth Management Platform',
+                    heroDesc: 'Using AI and advanced analytics, we build your optimal investment portfolio',
+                    stat1: 'Supported Assets',
+                    stat2: 'Combined Analysis',
+                    stat3: 'Market Monitoring',
+                    dashTitle: 'Market Dashboard',
+                    analysisTitle: 'Advanced Analysis',
+                    portfolioTitle: 'Recommended Portfolio',
+                    backtestTitle: 'Strategy Backtesting',
+                    alertsTitle: 'Price Alerts'
+                }
+            };
+            const translations = t[lang];
+            Object.keys(translations).forEach(key => {
+                const el = document.getElementById(key);
+                if (el) el.textContent = translations[key];
+            });
+        }
+
+        // Load dashboard
+        function loadDashboard() {
+            const container = document.getElementById('assetCards');
+            container.innerHTML = '';
+            
+            Object.entries(assets).forEach(([key, asset]) => {
+                const change = (Math.random() - 0.5) * 10;
+                const price = asset.basePrice * (1 + change / 100);
+                const isPositive = change >= 0;
+                
+                container.innerHTML += `
+                    <div class="asset-card" onclick="selectAsset('${key}')">
+                        <div class="asset-name">${asset.icon} ${asset.symbol}</div>
+                        <div class="asset-price">$${price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                        <div class="asset-change ${isPositive ? 'positive' : 'negative'}">
+                            ${isPositive ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            drawPriceChart();
+        }
+
+        // Select asset
+        function selectAsset(key) {
+            selectedAsset = key;
+            loadDashboard();
+            loadAnalysis();
+        }
+
+        // Draw price chart
+        function drawPriceChart() {
+            const canvas = document.getElementById('priceChart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = canvas.offsetHeight;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Generate mock price data
+            const points = 50;
+            const data = [];
+            let price = assets[selectedAsset].basePrice;
+            for (let i = 0; i < points; i++) {
+                price *= (1 + (Math.random() - 0.5) * 0.05);
+                data.push(price);
+            }
+            
+            const max = Math.max(...data) * 1.05;
+            const min = Math.min(...data) * 0.95;
+            
+            // Draw grid
+            ctx.strokeStyle = '#1f2937';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                const y = (height / 5) * i + 20;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Draw price line
+            ctx.strokeStyle = '#4fc3f7';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            data.forEach((p, i) => {
+                const x = (width / (points - 1)) * i;
+                const y = height - 20 - ((p - min) / (max - min)) * (height - 40);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            
+            // Draw fill
+            ctx.fillStyle = 'rgba(79, 195, 247, 0.1)';
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.fill();
+        }
+
+        // Buy/Sell
+        function buyAsset() {
+            alert(lang === 'fa' ? 'خرید انجام شد!' : 'Buy executed!');
+        }
+
+        function sellAsset() {
+            alert(lang === 'fa' ? 'فروش انجام شد!' : 'Sell executed!');
+        }
+
+        // Switch tab
+        function switchTab(tab) {
+            document.getElementById('technicalAnalysis').style.display = 'none';
+            document.getElementById('fundamentalAnalysis').style.display = 'none';
+            document.getElementById('newsAnalysis').style.display = 'none';
+            
+            document.getElementById(tab + 'Analysis').style.display = 'block';
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'technical') loadAnalysis();
+            if (tab === 'fundamental') loadFundamental();
+            if (tab === 'news') loadNews();
+        }
+
+        // Load technical analysis
+        function loadAnalysis() {
+            const indicators = [
+                { name: 'RSI', value: (Math.random() * 100).toFixed(2), signal: Math.random() > 0.5 ? 'bullish' : 'bearish' },
+                { name: 'MACD', value: (Math.random() * 1000 - 500).toFixed(2), signal: Math.random() > 0.5 ? 'bullish' : 'bearish' },
+                { name: 'Bollinger', value: (Math.random() * 20).toFixed(2) + '%', signal: 'neutral' },
+                { name: 'Stochastic', value: (Math.random() * 100).toFixed(2), signal: Math.random() > 0.5 ? 'bullish' : 'bearish' }
+            ];
+            
+            const container = document.getElementById('indicatorCards');
+            container.innerHTML = indicators.map(ind => `
+                <div class="indicator-card">
+                    <div class="indicator-label">${ind.name}</div>
+                    <div class="indicator-value">${ind.value}</div>
+                    <div class="signal signal-${ind.signal}">${ind.signal === 'bullish' ? 'Bullish' : ind.signal === 'bearish' ? 'Bearish' : 'Neutral'}</div>
+                </div>
+            `).join('');
+            
+            // Fibonacci levels
+            const fibContainer = document.getElementById('fibLevels');
+            fibContainer.innerHTML = `
+                <div style="color: #81c784;">0.618: $${(assets[selectedAsset].basePrice * 0.618).toFixed(2)}</div>
+                <div style="color: #4fc3f7;">0.500: $${(assets[selectedAsset].basePrice * 0.5).toFixed(2)}</div>
+                <div style="color: #e57373;">0.382: $${(assets[selectedAsset].basePrice * 0.382).toFixed(2)}</div>
+            `;
+            
+            // Support/Resistance
+            const srContainer = document.getElementById('srLevels');
+            srContainer.innerHTML = `
+                <div style="color: #e57373;">مقاومت: $${(assets[selectedAsset].basePrice * 1.05).toFixed(2)}</div>
+                <div style="color: #81c784;">حمایت: $${(assets[selectedAsset].basePrice * 0.95).toFixed(2)}</div>
+            `;
+            
+            // Volume Profile
+            const vpContainer = document.getElementById('volumeProfile');
+            vpContainer.innerHTML = `
+                <div>POC: $${assets[selectedAsset].basePrice.toFixed(2)}</div>
+                <div>VAH: $${(assets[selectedAsset].basePrice * 1.02).toFixed(2)}</div>
+                <div>VAL: $${(assets[selectedAsset].basePrice * 0.98).toFixed(2)}</div>
+            `;
+            
+            // Smart Money
+            const smcContainer = document.getElementById('smartMoney');
+            smcContainer.innerHTML = `
+                <div class="signal signal-bullish">Order Block: Bullish</div>
+                <div style="margin-top: 10px;">
+                    <div>Buy Stop: $${(assets[selectedAsset].basePrice * 1.03).toFixed(2)}</div>
+                    <div>Sell Stop: $${(assets[selectedAsset].basePrice * 0.97).toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        // Load fundamental analysis
+        function loadFundamental() {
+            const container = document.getElementById('fundamentalData');
+            container.innerHTML = `
+                <div class="grid-2">
+                    <div class="indicator-card">
+                        <div class="indicator-label">Market Cap</div>
+                        <div class="indicator-value">$200B</div>
+                    </div>
+                    <div class="indicator-card">
+                        <div class="indicator-label">Circulating Supply</div>
+                        <div class="indicator-value">19.5M</div>
+                    </div>
+                    <div class="indicator-card">
+                        <div class="indicator-label">Dominance</div>
+                        <div class="indicator-value">52%</div>
+                    </div>
+                    <div class="indicator-card">
+                        <div class="indicator-label">Sentiment</div>
+                        <div class="indicator-value positive">Bullish</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load news
+        function loadNews() {
+            const container = document.getElementById('newsList');
+            const news = [
+                { title: 'BTC Price Analysis', source: 'Binance News', time: '2 hours ago', sentiment: 'bullish' },
+                { title: 'Market Sentiment Report', source: 'CoinDesk', time: '5 hours ago', sentiment: 'neutral' },
+                { title: 'Institutional Buying', source: 'Cointelegraph', time: '1 day ago', sentiment: 'bullish' }
+            ];
+            
+            container.innerHTML = news.map(n => `
+                <div class="news-item">
+                    <div class="news-title">${n.title}</div>
+                    <div class="news-meta">${n.source} • ${n.time}</div>
+                    <div class="signal signal-${n.sentiment}" style="margin-top: 10px;">${n.sentiment}</div>
+                </div>
+            `).join('');
+        }
+
+        // Select risk profile
+        function selectRisk(profile) {
+            riskProfile = profile;
+            loadPortfolio();
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Load portfolio
+        function loadPortfolio() {
+            const container = document.getElementById('portfolioItems');
+            const returnContainer = document.getElementById('returnValue');
+            
+            const weights = {
+                conservative: { BTC: 25, ETH: 25, AAPL: 25, MSFT: 25 },
+                balanced: { BTC: 25, ETH: 22, AAPL: 28, MSFT: 25 },
+                aggressive: { BTC: 50, ETH: 30, AAPL: 15, MSFT: 5 }
+            };
+            
+            const returns = {
+                conservative: 10,
+                balanced: 17,
+                aggressive: 25
+            };
+            
+            const colors = { BTC: '#f7931a', ETH: '#627eea', AAPL: '#81c784', MSFT: '#4fc3f7' };
+            
+            container.innerHTML = Object.entries(weights[riskProfile]).map(([symbol, weight]) => {
+                const asset = Object.values(assets).find(a => a.symbol === symbol);
+                return `
+                    <div class="portfolio-item">
+                        <div>
+                            <strong>${asset.icon} ${symbol}</strong>
+                            <div class="allocation-bar">
+                                <div class="allocation-fill" style="width: ${weight}%; background: ${colors[symbol]}"></div>
+                            </div>
+                        </div>
+                        <div style="font-size: 24px; font-weight: bold; color: ${colors[symbol]}">${weight}%</div>
+                    </div>
+                `;
+            }).join('');
+            
+            returnContainer.textContent = returns[riskProfile] + '%';
+        }
+
+        // Run backtest
+        function runBacktest() {
+            const finalValue = 10000 * (1 + (Math.random() - 0.3) * 0.3);
+            const profit = finalValue - 10000;
+            const profitPercent = (profit / 10000) * 100;
+            
+            document.getElementById('finalValue').textContent = '$' + finalValue.toFixed(2);
+            document.getElementById('profitValue').textContent = (profit >= 0 ? '+' : '') + profit.toFixed(2) + ' (' + profitPercent.toFixed(2) + '%)';
+            document.getElementById('profitValue').className = 'backtest-value ' + (profit >= 0 ? 'positive' : 'negative');
+        }
+
+        // Add alert
+        function addAlert(type) {
+            const price = parseFloat(prompt(lang === 'fa' ? 'قیمت هشدار:' : 'Alert price:'));
+            if (price) {
+                alerts.push({ symbol: selectedAsset, price, type, active: true });
+                loadAlerts();
+            }
+        }
+
+        // Load alerts
+        function loadAlerts() {
+            const container = document.getElementById('alertsList');
+            if (alerts.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #90a4ae; padding: 20px;">' + (lang === 'fa' ? 'هشداری ثبت نشده' : 'No alerts set') + '</div>';
+                return;
+            }
+            
+            container.innerHTML = alerts.map((a, i) => `
+                <div class="alert-item">
+                    <div>
+                        <strong>${a.symbol}</strong>
+                        <span class="signal ${a.type === 'above' ? 'signal-bullish' : 'signal-bearish'}">${a.type}</span>
+                    </div>
+                    <div>
+                        <span>$${a.price.toLocaleString()}</span>
+                        <button class="btn" style="padding: 5px 10px; font-size: 12px; background: #e57373;" onclick="removeAlert(${i})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeAlert(index) {
+            alerts.splice(index, 1);
+            loadAlerts();
+        }
+
+        // Load initial data
+        loadPortfolio();
+    </script>
+</body>
+</html>

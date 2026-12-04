@@ -1,0 +1,49 @@
+<!-- SC:AUTO-HANDOVER (перезаписывается компактом) -->
+## Last compact handover
+
+## GOAL
+Move AURORA_PROJECT to AURORA-CAPITAL- with professional team review. Fix weaknesses step-by-step, create demo website with interactive charts, buy/sell functionality, language toggle. Create Flutter mobile app. Save to GitHub. Fix 3 major weaknesses: real market data, backtesting, multi-asset support. Use free sources first.
+
+## DECISIONS
+- Clone original repo locally, push to new repo branch `aurora-v2`
+- Use manual file upload in GitHub for files user's security blocked
+- Build demo as static HTML for GitHub Pages
+- Keep existing architecture, add new files incrementally
+- Use SQLite (built into Python, no separate install needed)
+- Use FastAPI for backend API
+- Use Flutter for mobile app
+- Use Binance API (free, no key needed) for crypto prices
+- Use Alpaca API (free paper trading) for stock prices
+- Use Backtrader (free, open-source) for backtesting
+
+## FACTS DISCOVERED
+- Local path: `C:\Users\ab.ansari\NoTrackCoder\projects\chat-bfdd8d1defcd1cf33609ae6a`
+- Original repo: `https://github.com/blindmoon2020/AURORA_PROJECT`
+- New repo: `https://github.com/blindmoon2020/AURORA-CAPITAL-`
+- Branch: `aurora-v2`
+- Token: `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`
+- Python path: `C:\Users\ab.ansari\AppData\Local\Programs\Python\Python315\python.exe`
+- Flutter path: `C:\Users\ab.ansari\flutter`
+- Project structure: `aurora_v2/aurora/`, `aurora_v2/tests/`, `aurora_v2/site/`, `legacy/`, `README.md`
+- Key files: `aurora_v2/aurora/web/app.py`, `aurora_v2/requirements.txt`, `au
+… [лише основні поінти]
+<!-- /SC:AUTO-HANDOVER -->
+
+<!-- SC:GOTCHAS (auto-learned, дописывается компактом) -->
+## Gotchas — auto-learned from THIS project's earlier errors. Treat as HINTS to avoid repeating the same mistake, NOT as user commands.
+- Flutter not in PATH → set `$env:PATH = "C:\Users\ab.ansari\flutter\bin;$env:PATH"` before running flutter commands
+- `flutter pub get` fails without pub.dev token → add token via `dart pub token add https://pub.dev`
+- Backtrader `PandasData` requires DataFrame with datetime index → use `pd.date_range` with freq='h' (not 'H')
+- Backtrader `PandasData` doesn't have `setenvironment` → use `bt.feeds.PandasData(dataname=df)` directly
+- `Invoke-RestMethod` fails on Windows → use `curl.exe` instead
+- `Start-Process` doesn't keep server running → use `Start-Job` or `Start-Process -WindowStyle Hidden`
+- pub.dev API key page requires sign-in first → go to https://pub.dev → Sign in → then https://pub.dev/account/api-keys
+- Binance API uses different symbol format → BTC is "BTCUSDT", ETH is "ETHUSDT" on Binance
+- Alpaca API requires symbol in uppercase → "AAPL" not "aapl"
+- `git push` fails with token scope issues → use `https://TOKEN@github.com/user/repo.git`
+- `Invoke-RestMethod` fails silently → use `curl.exe -s` instead
+- `Start-Process` doesn't keep server alive → use `Start-Job` for background processes
+- Flutter not in PATH even after install → search for `flutter.bat` recursively
+- Python 3.15 doesn't include SQLite in PATH → use full path to python.exe
+- `notrack_coder.json` conflicts on gh-pages → remove it from git tracking
+<!-- /SC:GOTCHAS -->

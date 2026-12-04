@@ -1,0 +1,10 @@
+INFO:     127.0.0.1:56319 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56377 - "GET /api/indicators/BTCUSDT HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56417 - "POST /api/set-alert?symbol=BTCUSDT&price=100000&type=below HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56462 - "GET /system_stats HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56699 - "GET /system_stats HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56946 - "GET /system_stats HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57194 - "GET /system_stats HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57447 - "GET /system_stats HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57700 - "GET /system_stats HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57979 - "GET /system_stats HTTP/1.1" 404 Not Found
