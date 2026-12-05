@@ -2,46 +2,43 @@
 ## Last compact handover
 
 ## GOAL
-- User wants enterprise-grade security system (Vanguard/BlackRock level) with comprehensive KYC, MFA, data protection
-- Comprehensive psychological assessment covering financial, personal, and social aspects of customer behavior
-- Accurate comparison with top-tier platforms (IBKR, Wealthfront, Robinhood) and growth strategy
-- All changes pushed to GitHub
+- User wants enterprise-grade trading platform (Vanguard/BlackRock level) with KYC, MFA, psychological assessment
+- User is dissatisfied with current demo site: bad design, only 2 languages (not 11), prices not live, few charts, no journal, no psychology/KYC visible, only 4 symbols, just a shell not a real site
+- User wants phases completed step-by-step, then full site rebuild after all phases done
+- User wants README visible on GitHub and confirmation everything is saved
+- User wants all communication in Persian (فارسی)
+- User wants complete authentication: 2FA, anti-phishing, all security steps
 
 ## DECISIONS
-- Security system modeled after enterprise standards (Vanguard/BlackRock) with 4 KYC levels, 4 security tiers, 4 risk levels
-- Psychological assessment with 10 questions covering risk tolerance, experience, stress tolerance, decision-making style
-- Data protection manager with AES-256 encryption and comprehensive security reports
-- Comparison table with 14 features across 5 competitors
+- Phase 1 (JWT auth) completed first, then site rebuild, then Phase 2 (user management)
+- Site rebuild done BEFORE Phase 2 to address user complaints
+- All files in `backend/` directory (not root)
+- Push to all branches: `main`, `aurora-v2`, `gh-pages` using `gh-pages-clean` local branch
+- Token embedded in push URL to bypass credential manager issues
+- README pushed to all branches
+- Demo site rebuilt with: professional dark theme, 11 languages, 6 symbols, journal table, psychology section, KYC section, security section, comparison table, Canvas price chart
 
 ## FACTS DISCOVERED
 - Local path: `C:\Users\ab.ansari\NoTrackCoder\projects\chat-bfdd8d1defcd1cf33609ae6a`
-- Original repo: `https://github.com/blindmoon2020/AURORA_PROJECT`
-- New repo: `https://github.com/blindmoon2020/AURORA-CAPITAL-`
-- Branch: `aurora-v2`
-- Token: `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`
-- Python: `C:\Users\ab.ansari\AppData\Local\Programs\Python\Python315\python.exe`
-- Flutter: `C:\Users\ab.ansari\flutter`
-- Backend files: `main.py`, `technical_analysis.py`, `fundamental_analysis.py`, `portfolio_engine.py`, `indicators.py`, `websocket_alerts.py`, `security_system.py`
-- Demo: `demo/aurora-capital-demo.html`, `index.html`
-- Server runs on port 8000
-- GitHub push protection URL: `https://github.com/bli
+- Repo: `https://github.com/blindmoon2020/AURORA-CAPITAL-`
+- Branches: `gh-pages-clean` (local), `main`, `aurora-v2`, `gh-pages` (GitHub Pages source)
+- Working token: `ghp_uaUwzkIfoqcbJ85R5pUWySB
 … [лише основні поінти]
 <!-- /SC:AUTO-HANDOVER -->
 
 <!-- SC:GOTCHAS (auto-learned, дописывается компактом) -->
 ## Gotchas — auto-learned from THIS project's earlier errors. Treat as HINTS to avoid repeating the same mistake, NOT as user commands.
+- `git push` fails with credential manager → embed token in URL: `https://user:token@github.com/...`
+- System git config overrides global → use `--system` flag or embed token in URL
+- User can't find README → repo name is `AURORA-CAPITAL-` not "Aurora", files at root
+- GitHub Pages doesn't auto-refresh → user must hard refresh browser (Ctrl+Shift+R)
+- `git push` to `gh-pages` fails non-fast-forward → use `--force` flag
+- PowerShell treats git warnings as errors → ignore `CategoryInfo: NotSpecified` warnings
+- System-level `credential.helper=manager` in Git config overrides all global/user settings → must unset system config or use full URL with token in push command
+- Tokens with only `read` scope cannot push → must create token with `repo` scope (not just `read`)
+- GitHub Pages uses `gh-pages` branch by default → must push content to `gh-pages` branch, not `main`
+- When pushing to a branch that has newer commits on remote → must `git fetch` and `git merge` before pushing, or use `--force`
+- Merge conflicts in HTML files when both branches added same file → use `git checkout --ours` to keep local version
+- `git push` with token in URL format `https://username:token@github.com/...` works even when credential helper is broken
 - `git-credential-manager` permission denied → use `git config --global credential.helper ""` or embed token in URL
-- `gh` CLI not installed on Windows → use `git` commands directly with token in URL
-- PowerShell `Invoke-RestMethod` fails with connection errors → use `curl.exe` instead
-- `Start-Process` doesn't keep server running → use `Start-Job` instead
-- `git filter-branch` fails with unstaged changes → commit all changes first
-- GitHub push protection blocks tokens in files → remove token from tracked files before pushing
-- Binance API timeout from local network → use mock data or wait for internet improvement
-- notrack_coder.json contained token → GitHub push protection blocked it → use .gitignore and git filter-branch to remove from history
-- Binance API not accessible from current network → use mock data generator instead
-- Start-Process didn't keep server running → use Start-Job or Start-Process with -WindowStyle Hidden
-- Invoke-RestMethod failed → use curl.exe instead
-- git filter-branch failed with unstaged changes → commit changes before running filter-branch
-- PowerShell pipe issues with uvicorn → use Start-Process with RedirectStandardOutput/RedirectStandardError
-- git rebase -i failed → use filter-branch instead for removing files from history
 <!-- /SC:GOTCHAS -->

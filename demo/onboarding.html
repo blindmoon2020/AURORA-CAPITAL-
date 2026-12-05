@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURORA Capital - Onboarding</title>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --card: #131828;
+  --border: #1e2a45;
+  --accent: #4f8cff;
+  --accent2: #6c5ce7;
+  --green: #00d68f;
+  --red: #ff4757;
+  --yellow: #ffc107;
+  --text: #e8ecf4;
+  --muted: #8b95ab;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  min-height: 100vh;
+}
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.header {
+  text-align: center;
+  padding: 30px 0;
+}
+.header h1 {
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.header p {
+  color: var(--muted);
+  margin-top: 10px;
+}
+.step-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+.step-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 0.3s;
+}
+.step-dot.active {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  margin: 20px 0;
+}
+.card h2 {
+  color: var(--accent);
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+}
+.question {
+  margin: 20px 0;
+}
+.question label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text);
+  font-weight: 500;
+}
+.question select,
+.question input[type="number"] {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+}
+.question select:focus,
+.question input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.option-btn {
+  padding: 15px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.option-btn:hover {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.1);
+}
+.option-btn.selected {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.2);
+}
+.btn {
+  padding: 14px 30px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100%;
+  margin-top: 20px;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(79, 140, 255, 0.3);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.result-badge {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.result-badge.conservative {
+  background: rgba(0, 214, 143, 0.2);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+.result-badge.moderate {
+  background: rgba(255, 193, 7, 0.2);
+  color: var(--yellow);
+  border: 1px solid var(--yellow);
+}
+.result-badge.aggressive {
+  background: rgba(255, 71, 87, 0.2);
+  color: var(--red);
+  border: 1px solid var(--red);
+}
+.portfolio-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 15px 0;
+}
+.portfolio-item h3 {
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.portfolio-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin: 15px 0;
+}
+.stat-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+}
+.stat-box .label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 5px;
+}
+.stat-box .value {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.stat-box .value.green { color: var(--green); }
+.stat-box .value.red { color: var(--red); }
+.chart-container {
+  margin: 20px 0;
+}
+canvas {
+  width: 100%;
+  height: 200px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.analysis-text {
+  background: var(--bg);
+  border-right: 3px solid var(--accent);
+  padding: 15px;
+  border-radius: 0 10px 10px 0;
+  margin: 15px 0;
+  line-height: 1.8;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>AURORA Capital</h1>
+    <p>سرمایه‌گذاری هوشمند با تحلیل روانشناسی بازار</p>
+  </div>
+  
+  <div class="step-indicator">
+    <div class="step-dot active" data-step="1"></div>
+    <div class="step-dot" data-step="2"></div>
+    <div class="step-dot" data-step="3"></div>
+    <div class="step-dot" data-step="4"></div>
+  </div>
+
+  <!-- Step 1: Psychological Assessment -->
+  <div class="card" id="step1">
+    <h2>🧠 ارزیابی روانشناسی سرمایه‌گذاری</h2>
+    <p style="color: var(--muted); margin-bottom: 20px;">
+      پاسخ‌های شما به این سؤالات، استراتژی سرمایه‌گذاری شما را تعیین می‌کند.
+    </p>
+    
+    <div class="question">
+      <label>۱. وقتی بازار ۱۰٪ سقوط می‌کند، شما چه می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="1" data-v="1">فوری می‌فروشم</button>
+        <button class="option-btn" data-q="1" data-v="2">منتظر می‌مانم</button>
+        <button class="option-btn" data-q="1" data-v="3">خرید می‌کنم</button>
+      </div>
+    </div>
+    
+    <div class="question">
+      <label>۲. چند ساعت در روز به بازار توجه می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="2" data-v="1">کمتر از ۱ ساعت</button>
+        <button class="option-btn" data-q="2" data-v="2">۱ تا ۳ ساعت</button>
+        <button class="option-btn" data-q="2" data-v="3">بیشتر از ۳ ساعت</button>
+      </div>
+    </div>
+    
+    <div class="question">
+      <label>۳. حداکثر ضرری که می‌توانید تحمل کنید چقدر است؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="3" data-v="1">۵٪</button>
+        <button class="option-btn" data-q="3" data-v="2">۱۵٪</button>
+        <button class="option-btn" data-q="3" data-v="3">۳۰٪</button>
+      </div>
+    </div>
+    
+    <div class="question">
+      <label>۴. هدف شما از سرمایه‌گذاری چیست؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="4" data-v="1">حفظ سرمایه</button>
+        <button class="option-btn" data-q="4" data-v="2">رشد متوسط</button>
+        <button class="option-btn" data-q="4" data-v="3">رشد بالا</button>
+      </div>
+    </div>
+    
+    <button class="btn" id="btn-assess">تعیین دسته‌بندی</button>
+  </div>
+
+  <!-- Step 2: Capital -->
+  <div class="card hidden" id="step2">
+    <h2>💰 سرمایه شما چقدر است؟</h2>
+    <div class="question">
+      <label>مبلغ سرمایه (به دلار)</label>
+      <input type="number" id="capital-input" placeholder="مثلا: 10000">
+    </div>
+    <button class="btn" id="btn-capital">ادامه</button>
+  </div>
+
+  <!-- Step 3: Portfolio Recommendation -->
+  <div class="card hidden" id="step3">
+    <h2>📊 سبد پیشنهادی شما</h2>
+    <div class="result-badge" id="result-badge"></div>
+    
+    <div class="portfolio-stats">
+      <div class="stat-box">
+        <div class="label">سرمایه</div>
+        <div class="value" id="capital-display"></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">ریسک</div>
+        <div class="value" id="risk-display"></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">بازده مورد انتظار</div>
+        <div class="value green" id="return-display"></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">تنوع</div>
+        <div class="value" id="diversification-display"></div>
+      </div>
+    </div>
+    
+    <div class="chart-container">
+      <canvas id="portfolio-chart"></canvas>
+    </div>
+    
+    <div id="portfolio-items"></div>
+    
+    <div class="analysis-text" id="analysis-text"></div>
+    
+    <button class="btn" id="btn-approve">تأیید و ساخت پورتفوی</button>
+  </div>
+
+  <!-- Step 4: Portfolio Built -->
+  <div class="card hidden" id="step4">
+    <h2>✅ پورتفوی شما ساخته شد!</h2>
+    <div class="result-badge" id="step4-badge"></div>
+    <div class="portfolio-stats">
+      <div class="stat-box">
+        <div class="label">ارزش کل</div>
+        <div class="value green" id="total-value"></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">ریسک کل</div>
+        <div class="value" id="total-risk"></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">بازده ماهانه</div>
+        <div class="value green" id="monthly-return"></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">تعداد دارایی</div>
+        <div class="value" id="asset-count"></div>
+      </div>
+    </div>
+    <div class="analysis-text" id="final-analysis"></div>
+    <button class="btn" id="btn-reset">شروع دوباره</button>
+  </div>
+</div>
+
+<script>
+// State
+let answers = {};
+let riskProfile = 'moderate';
+let capital = 0;
+
+// Step indicator
+function setStep(n) {
+  document.querySelectorAll('.step-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i < n);
+  });
+}
+
+// Option selection
+document.querySelectorAll('.option-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const q = this.dataset.q;
+    const v = this.dataset.v;
+    answers[q] = parseInt(v);
+    
+    // Clear siblings
+    document.querySelectorAll(`.option-btn[data-q="${q}"]`).forEach(b => b.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+
+// Step 1: Assess
+document.getElementById('btn-assess').addEventListener('click', () => {
+  if (Object.keys(answers).length < 4) {
+    alert('لطفاً به همه سؤالات پاسخ دهید');
+    return;
+  }
+  
+  // Calculate risk score
+  let score = 0;
+  score += (answers[1] || 2) * 1; // Q1: 1=conservative, 3=aggressive
+  score += (answers[2] || 2) * 0.5; // Q2
+  score += (answers[3] || 2) * 1; // Q3
+  score += (answers[4] || 2) * 1; // Q4
+  
+  if (score < 3) riskProfile = 'conservative';
+  else if (score < 5) riskProfile = 'moderate';
+  else riskProfile = 'aggressive';
+  
+  // Show result badge
+  const badge = document.getElementById('result-badge');
+  const profiles = {
+    conservative: { text: 'محافظه‌کار', class: 'conservative' },
+    moderate: { text: 'متوسط', class: 'moderate' },
+    aggressive: { text: 'تهاجمی', class: 'aggressive' }
+  };
+  badge.textContent = profiles[riskProfile].text;
+  badge.className = 'result-badge ' + profiles[riskProfile].class;
+  
+  document.getElementById('step1').classList.add('hidden');
+  document.getElementById('step2').classList.remove('hidden');
+  setStep(2);
+});
+
+// Step 2: Capital
+document.getElementById('btn-capital').addEventListener('click', () => {
+  capital = parseFloat(document.getElementById('capital-input').value) || 0;
+  if (capital <= 0) {
+    alert('لطفاً مبلغ سرمایه را وارد کنید');
+    return;
+  }
+  
+  generatePortfolio();
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step3').classList.remove('hidden');
+  setStep(3);
+});
+
+// Generate portfolio based on risk profile
+function generatePortfolio() {
+  const portfolios = {
+    conservative: {
+      risk: 'پایین',
+      return: '۵-۱۰٪ سالانه',
+      diversification: 'عالی',
+      items: [
+        { name: 'BTC', pct: 30, price: 67000, sector: 'Crypto' },
+        { name: 'ETH', pct: 20, price: 3200, sector: 'Crypto' },
+        { name: 'AAPL', pct: 20, price: 185, sector: 'Tech' },
+        { name: 'MSFT', pct: 20, price: 380, sector: 'Tech' }
+      ],
+      analysis: 'سبد محافظه‌کار شما بر اساس تحلیل‌های بازار و ریسک‌پذیری شما طراحی شده است. تمرکز اصلی روی دارایی‌های پایدار با نوسان کم است. این سبد برای حفظ سرمایه و رشد آرام مناسب است.'
+    },
+    moderate: {
+      risk: 'متوسط',
+      return: '۱۵-۳۰٪ سالانه',
+      diversification: 'خوب',
+      items: [
+        { name: 'BTC', pct: 25, price: 67000, sector: 'Crypto' },
+        { name: 'ETH', pct: 25, price: 3200, sector: 'Crypto' },
+        { name: 'AAPL', pct: 15, price: 185, sector: 'Tech' },
+        { name: 'TSLA', pct: 15, price: 250, sector: 'Tech' },
+        { name: 'GOOGL', pct: 20, price: 140, sector: 'Tech' }
+      ],
+      analysis: 'سبد متوسط شما ترکیبی از دارایی‌های دیجیتال و سهام تکنولوژی را شامل می‌شود. این سبد تعادلی بین ریسک و بازدهی ایجاد می‌کند و برای سرمایه‌گذاران با دید میان‌مدت مناسب است.'
+    },
+    aggressive: {
+      risk: 'بالا',
+      return: '۴۰-۸۰٪ سالانه',
+      diversification: 'متوسط',
+      items: [
+        { name: 'BTC', pct: 35, price: 67000, sector: 'Crypto' },
+        { name: 'ETH', pct: 25, price: 3200, sector: 'Crypto' },
+        { name: 'TSLA', pct: 20, price: 250, sector: 'Tech' },
+        { name: 'MSFT', pct: 20, price: 380, sector: 'Tech' }
+      ],
+      analysis: 'سبد تهاجمی شما روی دارایی‌های با پتانسیل رشد بالا تمرکز دارد. این سبد ریسک بیشتری دارد اما بازدهی بالاتری نیز ارائه می‌دهد. مناسب برای سرمایه‌گذاران با تحمل ریسک بالا.'
+    }
+  };
+  
+  const p = portfolios[riskProfile];
+  
+  // Display stats
+  document.getElementById('capital-display').textContent = '$' + capital.toLocaleString();
+  document.getElementById('risk-display').textContent = p.risk;
+  document.getElementById('return-display').textContent = p.return;
+  document.getElementById('diversification-display').textContent = p.diversification;
+  
+  // Display portfolio items
+  const itemsHtml = p.items.map(item => `
+    <div class="portfolio-item">
+      <h3>${item.name} - ${item.pct}٪</h3>
+      <p style="color: var(--muted);">قیمت فعلی: $${item.price.toLocaleString()}</p>
+      <p style="color: var(--muted);">مبلغ تخصیص: $${Math.round(capital * item.pct / 100).toLocaleString()}</p>
+    </div>
+  `).join('');
+  document.getElementById('portfolio-items').innerHTML = itemsHtml;
+  
+  // Display analysis
+  document.getElementById('analysis-text').textContent = p.analysis;
+  
+  // Draw chart
+  drawChart(p);
+}
+
+function drawChart(p) {
+  const canvas = document.getElementById('portfolio-chart');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = canvas.offsetHeight * 2;
+  ctx.scale(2, 2);
+  
+  const w = canvas.offsetWidth;
+  const h = canvas.offsetHeight;
+  
+  // Draw pie chart
+  const total = 360;
+  let currentAngle = 0;
+  
+  const colors = ['#4f8cff', '#6c5ce7', '#00d68f', '#ffc107', '#ff4757'];
+  
+  p.items.forEach((item, i) => {
+    const angle = (item.pct / 100) * total * Math.PI / 180;
+    
+    ctx.beginPath();
+    ctx.moveTo(w/2, h/2);
+    ctx.arc(w/2, h/2, Math.min(w, h)/2 - 10, currentAngle - Math.PI/2, currentAngle + angle - Math.PI/2);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    
+    currentAngle += angle;
+  });
+  
+  // Draw labels
+  ctx.fillStyle = '#fff';
+  ctx.font = '14px sans-serif';
+  ctx.textAlign = 'center';
+  p.items.forEach((item, i) => {
+    const midAngle = currentAngle - (item.pct / 100) * total * Math.PI / 180 - Math.PI/2;
+    const x = w/2 + (Math.min(w, h)/2 - 30) * Math.cos(midAngle);
+    const y = h/2 + (Math.min(w, h)/2 - 30) * Math.sin(midAngle);
+    ctx.fillText(`${item.pct}%`, x, y);
+  });
+}
+
+// Step 3: Approve
+document.getElementById('btn-approve').addEventListener('click', () => {
+  const portfolios = {
+    conservative: { risk: 'پایین', return: '۵-۱۰٪' },
+    moderate: { risk: 'متوسط', return: '۱۵-۳۰٪' },
+    aggressive: { risk: 'بالا', return: '۴۰-۸۰٪' }
+  };
+  const p = portfolios[riskProfile];
+  
+  document.getElementById('total-value').textContent = '$' + capital.toLocaleString();
+  document.getElementById('total-risk').textContent = p.risk;
+  document.getElementById('monthly-return').textContent = p.return + ' ماهانه';
+  document.getElementById('asset-count').textContent = '۴ تا ۵';
+  
+  const badge = document.getElementById('step4-badge');
+  const profiles = {
+    conservative: { text: 'پورتفوی محافظه‌کار', class: 'conservative' },
+    moderate: { text: 'پورتفوی متعادل', class: 'moderate' },
+    aggressive: { text: 'پورتفوی تهاجمی', class: 'aggressive' }
+  };
+  badge.textContent = profiles[riskProfile].text;
+  badge.className = 'result-badge ' + profiles[riskProfile].class;
+  
+  document.getElementById('final-analysis').textContent = 
+    'پورتفوی شما با موفقیت ساخته شد. بر اساس ارزیابی روانشناسی و سرمایه شما، بهترین ترکیب دارایی‌ها انتخاب شد. ' +
+    'همانند Vanguard و BlackRock، ما به صورت مداوم پورتفوی شما را پایش می‌کنیم و در صورت نیاز، تغییرات پیشنهادی را ارسال می‌کنیم. ' +
+    'سیستم مدیریت ریسک AURORA Capital به صورت خودکار استاپ‌لاس و تیک‌پروفیت را مدیریت می‌کند.';
+  
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('step4').classList.remove('hidden');
+  setStep(4);
+});
+
+// Reset
+document.getElementById('btn-reset').addEventListener('click', () => {
+  answers = {};
+  capital = 0;
+  riskProfile = 'moderate';
+  
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('capital-input').value = '';
+  
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('step4').classList.add('hidden');
+  document.getElementById('step1').classList.remove('hidden');
+  setStep(1);
+});
+</script>
+</body>
+</html>

@@ -13,8 +13,11 @@ from portfolio_engine import PortfolioEngine
 from indicators import calculate_all_indicators
 from websocket_alerts import alert_system
 from auth import auth_manager
+from user_management import user_management
+from ai_predictions import ai_prediction_engine
+from risk_management import risk_management_engine
 
-app = FastAPI(title="AURORA Capital API", version="2.1.0")
+app = FastAPI(title="AURORA Capital API", version="2.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -242,6 +245,125 @@ async def get_me(token: str):
         raise HTTPException(status_code=401, detail="Invalid token")
     return user.to_dict()
 
+@app.get("/api/user/profile")
+async def get_profile(token: str):
+    """Get full user profile"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    profile = user_management.get_profile(user.user_id)
+    if not profile:
+        profile = user_management.create_profile(user.user_id, user.email, user.full_name)
+    
+    return profile.to_dict()
+
+@app.post("/api/user/profile/update")
+async def update_profile(token: str, section: str, data: Dict[str, Any]):
+    """Update specific section of profile"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    return user_management.update_profile(user.user_id, section, data)
+
+@app.post("/api/user/watchlist/add")
+async def add_watchlist_item(token: str, symbol: str, name: str = ""):
+    """Add item to watchlist"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    profile = user_management.get_profile(user.user_id)
+    if not profile:
+        profile = user_management.create_profile(user.user_id, user.email)
+    
+    return user_management.add_watchlist_item(user.user_id, symbol, name)
+
+@app.post("/api/user/watchlist/remove")
+async def remove_watchlist_item(token: str, symbol: str):
+    """Remove item from watchlist"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    return user_management.remove_watchlist_item(user.user_id, symbol)
+
+@app.post("/api/user/alerts/add")
+async def add_alert(token: str, alert: Dict[str, Any]):
+    """Add alert"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    profile = user_management.get_profile(user.user_id)
+    if not profile:
+        profile = user_management.create_profile(user.user_id, user.email)
+    
+    return user_management.add_alert(user.user_id, alert)
+
+@app.post("/api/user/trades/add")
+async def add_trade(token: str, trade: Dict[str, Any]):
+    """Add trade to history"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    profile = user_management.get_profile(user.user_id)
+    if not profile:
+        profile = user_management.create_profile(user.user_id, user.email)
+    
+    return user_management.add_trade(user.user_id, trade)
+
+@app.get("/api/user/trades")
+async def get_trades(token: str, limit: int = 20):
+    """Get trade history"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    return user_management.get_trade_history(user.user_id, limit)
+
+@app.get("/api/user/stats")
+async def get_stats(token: str):
+    """Get portfolio statistics"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    return user_management.calculate_portfolio_stats(user.user_id)
+
+@app.get("/api/user/summary")
+async def get_summary(token: str):
+    """Get comprehensive user summary"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    return user_management.get_user_summary(user.user_id)
+
+@app.post("/api/user/assessment/update")
+async def update_assessment(token: str, assessment: Dict[str, Any]):
+    """Update psychological assessment"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    profile = user_management.get_profile(user.user_id)
+    if not profile:
+        profile = user_management.create_profile(user.user_id, user.email)
+    
+    return user_management.update_assessment(user.user_id, assessment)
+
+@app.get("/api/user/assessment")
+async def get_assessment(token: str):
+    """Get psychological assessment"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    return user_management.get_assessment(user.user_id)
+
 @app.post("/api/user/preferences")
 async def update_preferences(token: str, preferences: Dict[str, Any]):
     """Update user preferences"""
@@ -263,3 +385,39 @@ async def health_check():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
+# ==================== AI PREDICTIONS ====================
+
+@app.get("/api/ai/predict/{symbol}")
+async def predict(symbol: str):
+    """Get AI prediction for symbol"""
+    price_data = [random.uniform(90, 110) for _ in range(50)]
+    indicators = calculate_all_indicators(price_data)
+    prediction = ai_prediction_engine.predict(symbol, price_data, indicators)
+    return prediction.__dict__
+
+@app.get("/api/ai/history/{symbol}")
+async def prediction_history(symbol: str, limit: int = 10):
+    """Get prediction history"""
+    return ai_prediction_engine.get_prediction_history(symbol, limit)
+
+@app.get("/api/ai/accuracy/{symbol}")
+async def prediction_accuracy(symbol: str):
+    """Get prediction accuracy stats"""
+    return ai_prediction_engine.get_accuracy_stats(symbol)
+# ==================== RISK MANAGEMENT ====================
+
+@app.get("/api/risk/assess")
+async def assess_risk(portfolio_value: float, symbol: str, entry_price: float,
+                      risk_profile: str = "moderate"):
+    """Assess risk for a position"""
+    return risk_management_engine.assess_risk(portfolio_value, symbol, entry_price, risk_profile)
+
+@app.get("/api/risk/portfolio")
+async def portfolio_risk():
+    """Get portfolio risk assessment"""
+    return risk_management_engine.calculate_portfolio_risk([], 10000)
+
+@app.get("/api/risk/correlation")
+async def check_correlation():
+    """Check symbol correlation"""
+    return risk_management_engine.check_correlation(["BTC", "ETH", "AAPL"])
