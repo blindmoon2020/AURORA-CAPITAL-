@@ -6,6 +6,7 @@
 - User wants onboarding flow: psychological test → capital → portfolio recommendation → approval
 - User wants the BEST psychological assessment method from the internet, not a weak one
 - User wants all changes saved to GitHub and the demo site link to actually update
+- User wants all 4 phases completed in order (Database, Live Price Data, Testing, Mobile App)
 - All communication in Persian (فارسی)
 
 ## DECISIONS
@@ -13,23 +14,28 @@
 - All backend files in `backend/` directory
 - Push to all branches via `gh-pages-clean` local branch
 - Token embedded in push URL to bypass credential manager
-- Psychological assessment uses behavioral finance method with 13 questions in 5 sections
+- Psychological assessment uses behavioral finance method with 75 questions in 8 sections
 - Onboarding flow: 4 steps (assess → capital → portfolio → approve)
-- User wants 75-question test with 11 cognitive biases and 8 investor archetypes (from WealthPsychology research)
+- Database uses PostgreSQL with psycopg2
+- Price service uses CoinGecko API with fallback to simulated prices
 
 ## FACTS DISCOVERED
 - Local path: `C:\Users\ab.ansari\NoTrackCoder\projects\chat-bfdd8d1defcd1cf33609ae6a`
 - Repo: `https://github.com/blindmoon2020/AURORA-CAPITAL-`
 - Branches: `main`, `aurora-v2`, `gh-pages` (GitHub Pages source)
-- Working token: (removed from file to avoid GitHub push protection)
+- Working token: (embedded in push URL)
 - GitHub Pages URL: `https://blindmoon2020.github.io/AURORA-CAPITAL-/`
-- Pages source: `gh-pages` branch, path `/`, build_type `legacy`
-- Python: `C:\Users\ab.ansari\AppData\Local\Programs\Python\Python315\pyth
+- Pages source: `gh-pages` branch, path `/`, buil
 … [лише основні поінти]
 <!-- /SC:AUTO-HANDOVER -->
 
 <!-- SC:GOTCHAS (auto-learned, дописывается компактом) -->
 ## Gotchas — auto-learned from THIS project's earlier errors. Treat as HINTS to avoid repeating the same mistake, NOT as user commands.
+- CoinGecko API connection failed → Use fallback simulated prices
+- User's demo site didn't update → Cache issue, need Ctrl+Shift+R or cache-busting URL
+- Push to GitHub failed with non-fast-forward → Use gh-pages-clean local branch and push to all branches
+- Token in notrack_coder.json caused GitHub Push Protection → Remove token from file
+- User wanted 75 questions instead of 13 → Rebuild onboarding.html with 75 questions in 8 sections
 - `credential.helper=manager` in system config → embed token in push URL: `https://user:token@github.com/...`
 - GitHub Pages caches aggressively → user must hard refresh (Ctrl+Shift+R) or add cache-busting param
 - System config overrides global config without Admin rights → use token in URL instead of git config
@@ -40,8 +46,4 @@
 - System git config overrides global → use `--system` flag or embed token in URL
 - User can't find README → repo name is `AURORA-CAPITAL-` not "Aurora", files at root
 - GitHub Pages doesn't auto-refresh → user must hard refresh browser (Ctrl+Shift+R)
-- `git push` to `gh-pages` fails non-fast-forward → use `--force` flag
-- PowerShell treats git warnings as errors → ignore `CategoryInfo: NotSpecified` warnings
-- System-level `credential.helper=manager` in Git config overrides all global/user settings → must unset system config or use full URL with token in push command
-- Tokens with only `read` scope cannot push → must create token with `repo` scope (not just `read`)
 <!-- /SC:GOTCHAS -->

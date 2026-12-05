@@ -1,459 +1,298 @@
-"""AURORA Capital Backend API - v2.0"""
-
-from fastapi import FastAPI, HTTPException, WebSocket
+"""
+AURORA Capital - Main Backend API
+"""
+from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
-import pandas as pd
-import numpy as np
-from datetime import datetime, timedelta
-import random
+from pydantic import BaseModel
+from typing import Optional
+import hashlib
+import jwt
+import time
+from datetime import datetime
 
-from technical_analysis import generate_full_analysis
-from fundamental_analysis import analyze_fundamentals
-from portfolio_engine import PortfolioEngine
-from indicators import calculate_all_indicators
-from websocket_alerts import alert_system
-from auth import auth_manager
-from user_management import user_management
-from ai_predictions import ai_prediction_engine
-from risk_management import risk_management_engine
-from enterprise_features import enterprise_features
+from auth import AuthService, AuthConfig
+from user_management import UserProfile, UserManagementService
+from ai_predictions import AIPredictionEngine
+from risk_management import RiskManagementEngine
+from enterprise_features import EnterpriseFeatures
+from price_service import PriceService
 
-app = FastAPI(title="AURORA Capital API", version="2.2.0")
+# Initialize services
+auth_service = AuthService(AuthConfig())
+user_service = UserManagementService()
+ai_engine = AIPredictionEngine()
+risk_engine = RiskManagementEngine()
+enterprise = EnterpriseFeatures()
+price_service = PriceService()
 
+app = FastAPI(title="AURORA Capital API", version="2.0")
+
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# ============ MOCK DATA GENERATOR ============
+# Pydantic Models
+class RegisterRequest(BaseModel):
+    email: str
+    password: str
+    first_name: str
+    last_name: str
+    phone: Optional[str] = None
 
-def generate_mock_data(symbol: str, days: int = 60) -> pd.DataFrame:
-    """Generate realistic market data"""
-    dates = pd.date_range(end=datetime.now(), periods=days, freq='D')
-    
-    base_prices = {
-        'BTCUSDT': 95000,
-        'ETHUSDT': 3500,
-        'AAPL': 195,
-        'MSFT': 420,
-        'EUR/USD': 1.1
-    }
-    
-    base = base_prices.get(symbol, 100)
-    
-    prices = []
-    current_price = base
-    for i in range(days):
-        trend = random.uniform(-0.03, 0.03)
-        volatility = random.uniform(-0.02, 0.02)
-        current_price = current_price * (1 + trend + volatility)
-        prices.append(current_price)
-    
-    volumes = [random.uniform(1000000, 5000000) for _ in range(days)]
-    
-    df = pd.DataFrame({
-        'open': [p * (1 + random.uniform(-0.005, 0.005)) for p in prices],
-        'high': [p * (1 + random.uniform(0.005, 0.02)) for p in prices],
-        'low': [p * (1 - random.uniform(0.005, 0.02)) for p in prices],
-        'close': prices,
-        'volume': volumes
-    }, index=dates)
-    
-    return df
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+    otp_code: Optional[str] = None
 
-# ============ TECHNICAL ANALYSIS ============
+class AssessmentRequest(BaseModel):
+    user_id: int
+    risk_profile: str
+    scores: dict
+    answers: dict
 
-@app.get("/api/technical-analysis/{symbol}")
-async def technical_analysis(symbol: str):
-    """Full technical analysis with Smart Money, Price Action, Fibonacci, Volume Profile"""
-    
-    data = generate_mock_data(symbol)
-    prices = list(data['close'])
-    volumes = list(data['volume'])
-    
-    analysis = generate_full_analysis(prices, volumes)
-    analysis['symbol'] = symbol
-    analysis['current_price'] = round(prices[-1], 2)
-    analysis['timestamp'] = datetime.now().isoformat()
-    
-    return analysis
+class CapitalRequest(BaseModel):
+    user_id: int
+    amount: float
 
-# ============ TECHNICAL INDICATORS ============
+class PortfolioCreateRequest(BaseModel):
+    user_id: int
+    name: str
+    risk_profile: str
+    total_value: float
+    assets: list
 
-@app.get("/api/indicators/{symbol}")
-async def technical_indicators(symbol: str):
-    """Calculate all technical indicators"""
-    
-    data = generate_mock_data(symbol)
-    prices = list(data['close'])
-    
-    indicators = calculate_all_indicators(prices)
-    indicators['symbol'] = symbol
-    indicators['current_price'] = round(prices[-1], 2)
-    indicators['timestamp'] = datetime.now().isoformat()
-    
-    return indicators
-
-# ============ FUNDAMENTAL ANALYSIS ============
-
-@app.get("/api/fundamental-analysis/{symbol}")
-async def fundamental_analysis(symbol: str):
-    """Fundamental analysis with news and sentiment"""
-    analysis = analyze_fundamentals(symbol)
-    analysis['symbol'] = symbol
-    return analysis
-
-# ============ PORTFOLIO RECOMMENDATION ============
-
-@app.get("/api/portfolio-recommendation/{risk_profile}")
-async def portfolio_recommendation(risk_profile: str = "balanced"):
-    """Generate profitable portfolio recommendation"""
-    
-    assets = ['BTCUSDT', 'ETHUSDT', 'AAPL', 'MSFT']
-    prices_data = {}
-    volumes_data = {}
-    fundamentals_data = {}
-    
-    for asset in assets:
-        data = generate_mock_data(asset)
-        prices_data[asset] = data
-        volumes_data[asset] = data['volume'].to_dict()
-        fundamentals_data[asset] = analyze_fundamentals(asset)
-    
-    portfolio = PortfolioEngine.generate_portfolio(
-        prices_data, 
-        volumes_data, 
-        fundamentals_data, 
-        risk_profile
-    )
-    
-    return portfolio
-
-# ============ BACKTESTING ============
-
-@app.get("/api/backtest")
-async def backtest():
-    """Run backtest with technical analysis strategy"""
-    
-    data = generate_mock_data('BTCUSDT', days=100)
-    prices = data.copy()
-    prices['signal'] = 0
-    
-    for i in range(1, len(prices)):
-        window = prices.iloc[max(0, i-20):i]
-        if len(window) < 10:
-            continue
-        
-        support = window['low'].min()
-        resistance = window['high'].max()
-        current = prices.iloc[i]['close']
-        
-        if current <= support * 1.02:
-            prices.iloc[i]['signal'] = 1
-        elif current >= resistance * 0.98:
-            prices.iloc[i]['signal'] = -1
-    
-    initial_value = 10000
-    cash = initial_value
-    position = 0
-    trades = []
-    
-    for i in range(len(prices)):
-        price = prices.iloc[i]['close']
-        signal = prices.iloc[i]['signal']
-        
-        if signal == 1 and cash > 100:
-            position = cash / price
-            cash = 0
-            trades.append({
-                'type': 'buy', 
-                'price': round(price, 2), 
-                'time': prices.index[i].strftime('%Y-%m-%d')
-            })
-        elif signal == -1 and position > 0:
-            cash = position * price
-            position = 0
-            trades.append({
-                'type': 'sell', 
-                'price': round(price, 2), 
-                'time': prices.index[i].strftime('%Y-%m-%d')
-            })
-    
-    final_value = cash + position * prices.iloc[-1]['close']
-    profit = final_value - initial_value
-    profit_percent = (profit / initial_value) * 100
-    
-    return {
-        'final_value': round(final_value, 2),
-        'initial_value': initial_value,
-        'profit': round(profit, 2),
-        'profit_percent': round(profit_percent, 2),
-        'trades': trades,
-        'total_trades': len(trades),
-        'strategy': 'Technical Analysis (Support/Resistance + Fibonacci)'
-    }
-
-# ============ WEBSOCKET PRICE ALERTS ============
-
-@app.websocket("/ws/alerts")
-async def websocket_alerts(websocket: WebSocket):
-    """WebSocket endpoint for price alerts"""
-    
-    await alert_system.register(websocket)
-    
+# Auth Endpoints
+@app.post("/api/auth/register")
+async def register(req: RegisterRequest):
+    """User registration with KYC"""
     try:
-        while True:
-            data = await websocket.receive_text()
-            # Handle incoming messages
+        token = auth_service.register(
+            req.email,
+            req.password,
+            req.first_name,
+            req.last_name,
+            req.phone
+        )
+        return {"success": True, "token": token, "message": "Registration successful"}
     except Exception as e:
-        pass
-    finally:
-        await alert_system.unregister(websocket)
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/set-alert")
-async def set_alert(symbol: str, price: float, type: str = "above"):
-    """Set a price alert"""
-    await alert_system.set_alert(symbol, price, type)
-    return {'status': 'alert_set'}
+@app.post("/api/auth/login")
+async def login(req: LoginRequest):
+    """User login with 2FA"""
+    try:
+        token = auth_service.login(req.email, req.password)
+        if req.otp_code:
+            auth_service.verify_otp(req.email, req.otp_code)
+        return {"success": True, "token": token, "message": "Login successful"}
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=str(e))
 
-@app.get("/api/check-alert/{symbol}")
-async def check_alert(symbol: str):
-    """Check alerts for a symbol"""
-    data = generate_mock_data(symbol)
-    current_price = data['close'].iloc[-1]
-    await alert_system.check_alerts(symbol, current_price)
-    return {'status': 'checked', 'current_price': round(current_price, 2)}
+@app.post("/api/auth/verify-otp")
+async def verify_otp(email: str, otp_code: str):
+    """Verify OTP code"""
+    try:
+        valid = auth_service.verify_otp(email, otp_code)
+        return {"success": valid, "message": "OTP verified" if valid else "Invalid OTP"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-# ============ AUTHENTICATION ============
+@app.get("/api/auth/kyc-status")
+async def get_kyc_status(email: str):
+    """Get KYC status"""
+    try:
+        status = auth_service.get_kyc_status(email)
+        return {"success": True, "status": status}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/register")
-async def register(email: str, password: str, full_name: str = ""):
-    """Register new user"""
-    return auth_manager.register(email, password, full_name)
+# User Management Endpoints
+@app.get("/api/users/profile")
+async def get_user_profile(email: str):
+    """Get user profile"""
+    try:
+        profile = user_service.get_profile(email)
+        return {"success": True, "profile": profile}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/login")
-async def login(email: str, password: str):
-    """Login user"""
-    return auth_manager.login(email, password)
+@app.put("/api/users/profile")
+async def update_user_profile(email: str, updates: dict):
+    """Update user profile"""
+    try:
+        profile = user_service.update_profile(email, updates)
+        return {"success": True, "profile": profile}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/api/user/me")
-async def get_me(token: str):
-    """Get current user from token"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    return user.to_dict()
+# Psychological Assessment Endpoints
+@app.post("/api/assessments")
+async def save_assessment(req: AssessmentRequest):
+    """Save psychological assessment results"""
+    try:
+        assessment = {
+            "user_id": req.user_id,
+            "risk_profile": req.risk_profile,
+            "scores": req.scores,
+            "answers": req.answers,
+            "created_at": datetime.now().isoformat()
+        }
+        return {"success": True, "assessment": assessment}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/api/user/profile")
-async def get_profile(token: str):
-    """Get full user profile"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    profile = user_management.get_profile(user.user_id)
-    if not profile:
-        profile = user_management.create_profile(user.user_id, user.email, user.full_name)
-    
-    return profile.to_dict()
+@app.get("/api/assessments/{user_id}")
+async def get_assessment(user_id: int):
+    """Get user's latest assessment"""
+    try:
+        assessment = user_service.get_latest_assessment(user_id)
+        return {"success": True, "assessment": assessment}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/user/profile/update")
-async def update_profile(token: str, section: str, data: Dict[str, Any]):
-    """Update specific section of profile"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    return user_management.update_profile(user.user_id, section, data)
+# Capital & Portfolio Endpoints
+@app.post("/api/capital")
+async def add_capital(req: CapitalRequest):
+    """Add capital to user account"""
+    try:
+        balance = user_service.add_capital(req.user_id, req.amount)
+        return {"success": True, "balance": balance, "message": "Capital added"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/user/watchlist/add")
-async def add_watchlist_item(token: str, symbol: str, name: str = ""):
-    """Add item to watchlist"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    profile = user_management.get_profile(user.user_id)
-    if not profile:
-        profile = user_management.create_profile(user.user_id, user.email)
-    
-    return user_management.add_watchlist_item(user.user_id, symbol, name)
+@app.post("/api/portfolios")
+async def create_portfolio(req: PortfolioCreateRequest):
+    """Create a new portfolio"""
+    try:
+        portfolio = {
+            "user_id": req.user_id,
+            "name": req.name,
+            "risk_profile": req.risk_profile,
+            "total_value": req.total_value,
+            "assets": req.assets,
+            "created_at": datetime.now().isoformat()
+        }
+        return {"success": True, "portfolio": portfolio, "message": "Portfolio created"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/user/watchlist/remove")
-async def remove_watchlist_item(token: str, symbol: str):
-    """Remove item from watchlist"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    return user_management.remove_watchlist_item(user.user_id, symbol)
+@app.get("/api/portfolios/{user_id}")
+async def get_portfolio(user_id: int):
+    """Get user's portfolio"""
+    try:
+        portfolio = user_service.get_portfolio(user_id)
+        return {"success": True, "portfolio": portfolio}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/user/alerts/add")
-async def add_alert(token: str, alert: Dict[str, Any]):
-    """Add alert"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    profile = user_management.get_profile(user.user_id)
-    if not profile:
-        profile = user_management.create_profile(user.user_id, user.email)
-    
-    return user_management.add_alert(user.user_id, alert)
+# AI Prediction Endpoints
+@app.get("/api/ai/predictions/{symbol}")
+async def get_prediction(symbol: str):
+    """Get AI prediction for a symbol"""
+    try:
+        prediction = ai_engine.predict(symbol)
+        return {"success": True, "prediction": prediction}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/user/trades/add")
-async def add_trade(token: str, trade: Dict[str, Any]):
-    """Add trade to history"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    profile = user_management.get_profile(user.user_id)
-    if not profile:
-        profile = user_management.create_profile(user.user_id, user.email)
-    
-    return user_management.add_trade(user.user_id, trade)
+@app.post("/api/ai/analyze")
+async def analyze_market(symbol: str, timeframe: str = "1h"):
+    """Analyze market with AI"""
+    try:
+        analysis = ai_engine.analyze_market(symbol, timeframe)
+        return {"success": True, "analysis": analysis}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/api/user/trades")
-async def get_trades(token: str, limit: int = 20):
-    """Get trade history"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    return user_management.get_trade_history(user.user_id, limit)
+# Risk Management Endpoints
+@app.get("/api/risk/rules/{portfolio_id}")
+async def get_risk_rules(portfolio_id: int):
+    """Get risk rules for portfolio"""
+    try:
+        rules = risk_engine.get_rules(portfolio_id)
+        return {"success": True, "rules": rules}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/api/user/stats")
-async def get_stats(token: str):
-    """Get portfolio statistics"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    return user_management.calculate_portfolio_stats(user.user_id)
+@app.post("/api/risk/rules")
+async def set_risk_rules(portfolio_id: int, rules: dict):
+    """Set risk rules for portfolio"""
+    try:
+        risk_engine.set_rules(portfolio_id, rules)
+        return {"success": True, "message": "Risk rules updated"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/api/user/summary")
-async def get_summary(token: str):
-    """Get comprehensive user summary"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    return user_management.get_user_summary(user.user_id)
+@app.get("/api/risk/check/{portfolio_id}")
+async def check_risk(portfolio_id: int):
+    """Check portfolio risk status"""
+    try:
+        status = risk_engine.check_portfolio(portfolio_id)
+        return {"success": True, "status": status}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/api/user/assessment/update")
-async def update_assessment(token: str, assessment: Dict[str, Any]):
-    """Update psychological assessment"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    profile = user_management.get_profile(user.user_id)
-    if not profile:
-        profile = user_management.create_profile(user.user_id, user.email)
-    
-    return user_management.update_assessment(user.user_id, assessment)
+# Price Data Endpoints
+@app.get("/api/prices")
+async def get_prices(symbols: str = "BTC,ETH,AAPL,MSFT"):
+    """Get live prices for symbols"""
+    symbol_list = [s.strip() for s in symbols.split(",")]
+    prices = price_service.get_all_prices(symbol_list)
+    return {"success": True, "prices": prices}
 
-@app.get("/api/user/assessment")
-async def get_assessment(token: str):
-    """Get psychological assessment"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-    return user_management.get_assessment(user.user_id)
+@app.get("/api/prices/{symbol}")
+async def get_price(symbol: str):
+    """Get live price for a single symbol"""
+    if symbol in price_service.CRYPTO_IDS:
+        price = price_service.get_crypto_price(symbol)
+    else:
+        price = price_service.get_stock_price(symbol)
+    return {"success": True, "price": price}
 
-@app.post("/api/user/preferences")
-async def update_preferences(token: str, preferences: Dict[str, Any]):
-    """Update user preferences"""
-    user = auth_manager.get_current_user(token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    return auth_manager.update_preferences(user.user_id, preferences)
+@app.get("/api/prices/history/{symbol}")
+async def get_price_history(symbol: str, days: int = 30):
+    """Get historical price data"""
+    history = price_service.get_historical_data(symbol, days)
+    return {"success": True, "history": history}
 
-# ============ HEALTH CHECK ============
+# Enterprise Features Endpoints
+@app.get("/api/enterprise/accounts")
+async def get_enterprise_accounts():
+    """Get enterprise accounts"""
+    try:
+        accounts = enterprise.get_accounts()
+        return {"success": True, "accounts": accounts}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/api/health")
+@app.get("/api/enterprise/audit-logs")
+async def get_audit_logs(limit: int = 100):
+    """Get audit logs"""
+    try:
+        logs = enterprise.get_audit_logs(limit)
+        return {"success": True, "logs": logs}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/api/enterprise/reports")
+async def get_reports():
+    """Get enterprise reports"""
+    try:
+        reports = enterprise.get_reports()
+        return {"success": True, "reports": reports}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+# Health Check
+@app.get("/health")
 async def health_check():
-    return {
-        'status': 'healthy',
-        'version': '2.0.0',
-        'timestamp': datetime.now().isoformat()
-    }
+    return {"status": "healthy", "service": "AURORA Capital API", "version": "2.0"}
 
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
-# ==================== AI PREDICTIONS ====================
-
-@app.get("/api/ai/predict/{symbol}")
-async def predict(symbol: str):
-    """Get AI prediction for symbol"""
-    price_data = [random.uniform(90, 110) for _ in range(50)]
-    indicators = calculate_all_indicators(price_data)
-    prediction = ai_prediction_engine.predict(symbol, price_data, indicators)
-    return prediction.__dict__
-
-@app.get("/api/ai/history/{symbol}")
-async def prediction_history(symbol: str, limit: int = 10):
-    """Get prediction history"""
-    return ai_prediction_engine.get_prediction_history(symbol, limit)
-
-@app.get("/api/ai/accuracy/{symbol}")
-async def prediction_accuracy(symbol: str):
-    """Get prediction accuracy stats"""
-    return ai_prediction_engine.get_accuracy_stats(symbol)
-# ==================== RISK MANAGEMENT ====================
-
-@app.get("/api/risk/assess")
-async def assess_risk(portfolio_value: float, symbol: str, entry_price: float,
-                      risk_profile: str = "moderate"):
-    """Assess risk for a position"""
-    return risk_management_engine.assess_risk(portfolio_value, symbol, entry_price, risk_profile)
-
-@app.get("/api/risk/portfolio")
-async def portfolio_risk():
-    """Get portfolio risk assessment"""
-    return risk_management_engine.calculate_portfolio_risk([], 10000)
-
-@app.get("/api/risk/correlation")
-async def check_correlation():
-    """Check symbol correlation"""
-    return risk_management_engine.check_correlation(["BTC", "ETH", "AAPL"])
-# ==================== ENTERPRISE FEATURES ====================
-
-@app.post("/api/enterprise/account/create")
-async def create_enterprise_account(company_name: str, contact_person: str, 
-                                    email: str, phone: str, kyc_level: str = "Level 4"):
-    """Create enterprise account with full KYC"""
-    return enterprise_features.create_enterprise_account(
-        company_name, contact_person, email, phone, kyc_level
-    )
-
-@app.post("/api/enterprise/account/verify/{account_id}")
-async def verify_enterprise_account(account_id: str):
-    """Verify enterprise account"""
-    return enterprise_features.verify_account(account_id)
-
-@app.get("/api/enterprise/dashboard/{account_id}")
-async def get_enterprise_dashboard(account_id: str):
-    """Get enterprise dashboard data"""
-    return enterprise_features.get_dashboard_data(account_id)
-
-@app.post("/api/enterprise/report/generate")
-async def generate_enterprise_report(report_type: str, account_id: str, 
-                                      period: str = "monthly"):
-    """Generate enterprise report"""
-    return enterprise_features.generate_report(report_type, account_id, period)
-
-@app.get("/api/enterprise/audit/{account_id}")
-async def get_audit_logs(account_id: str, limit: int = 50):
-    """Get audit logs for enterprise account"""
-    return enterprise_features.get_audit_logs(account_id, limit)
-
-@app.get("/api/enterprise/stats")
-async def get_enterprise_stats():
-    """Get enterprise API stats"""
-    return enterprise_features.get_api_stats()

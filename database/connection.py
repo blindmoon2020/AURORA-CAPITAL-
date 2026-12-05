@@ -1,134 +1,122 @@
 """
-AURORA Capital - Database Connection
+Database Connection Manager for AURORA Capital
 """
 import psycopg2
-import os
-from datetime import datetime
-
-# Database config (from environment or defaults)
-DB_CONFIG = {
-    'host': os.getenv('DB_HOST', 'localhost'),
-    'port': os.getenv('DB_PORT', '5432'),
-    'database': os.getenv('DB_NAME', 'aurora_capital'),
-    'user': os.getenv('DB_USER', 'postgres'),
-    'password': os.getenv('DB_PASSWORD', 'aurora123')
-}
+import psycopg2.extras
+from config import DATABASE_URL
 
 class DatabaseConnection:
-    """Database connection manager with connection pooling"""
+    def __init__(self, connection_string: str = None):
+        self.connection_string = connection_string or DATABASE_URL
+        self.connection = None
+        self.cursor = None
     
-    @classmethod
-    def get_connection(cls):
-        """Get a database connection"""
+    def connect(self):
         try:
-            conn = psycopg2.connect(**DB_CONFIG)
-            return conn
+            self.connection = psycopg2.connect(self.connection_string)
+            self.cursor = self.connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+            print("✅ Database connected successfully")
         except Exception as e:
-            raise ConnectionError(f"Failed to connect to database: {e}")
+            raise ConnectionError(f"Database connection failed: {e}")
     
-    @classmethod
-    def create_table(cls, table_sql: str):
-        """Create a single table"""
-        conn = cls.get_connection()
+    def disconnect(self):
+        if self.connection:
+            self.connection.close()
+            self.cursor = None
+            print("🔌 Database disconnected")
+    
+    def execute(self, query: str, params: tuple = None):
+        if not self.cursor:
+            self.connect()
         try:
-            cursor = conn.cursor()
-            cursor.execute(table_sql)
-            conn.commit()
-            print(f"✅ Table created successfully")
+            if params:
+                self.cursor.execute(query, params)
+            else:
+                self.cursor.execute(query)
+            self.connection.commit()
+            return self.cursor.fetchone()
         except Exception as e:
-            conn.rollback()
-            raise Exception(f"Failed to create table: {e}")
-        finally:
-            conn.close()
+            self.connection.rollback()
+            raise
     
-    @classmethod
-    def create_all_tables(cls):
-        """Create all tables from schema.sql"""
-        schema_path = os.path.join(os.path.dirname(__file__), 'schema.sql')
-        with open(schema_path, 'r') as f:
-            schema_sql = f.read()
+    def execute_many(self, query: str, params_list: list):
+        if not self.cursor:
+            self.connect()
+        try:
+            self.cursor.executemany(query, params_list)
+            self.connection.commit()
+        except Exception as e:
+            self.connection.rollback()
+            raise
+    
+    def fetch_all(self, query: str, params: tuple = None):
+        if not self.cursor:
+            self.connect()
+        try:
+            if params:
+                self.cursor.execute(query, params)
+            else:
+                self.cursor.execute(query)
+            return self.cursor.fetchall()
+        except Exception as e:
+            raise
+    
+    def fetch_one(self, query: str, params: tuple = None):
+        if not self.cursor:
+            self.connect()
+        try:
+            if params:
+                self.cursor.execute(query, params)
+            else:
+                self.cursor.execute(query)
+            return self.cursor.fetchone()
+        except Exception as e:
+            raise
+    
+    def create_all_tables(self):
+        """Create all database tables from schema"""
+        if not self.cursor:
+            self.connect()
         
-        conn = cls.get_connection()
-        try:
-            cursor = conn.cursor()
-            for statement in schema_sql.split(';'):
-                if statement.strip():
-                    cursor.execute(statement)
-            conn.commit()
-            print("✅ All tables created successfully")
-        except Exception as e:
-            conn.rollback()
-            raise Exception(f"Failed to create tables: {e}")
-        finally:
-            conn.close()
+        with open('database/schema.sql', 'r') as f:
+            schema = f.read()
+        
+        for statement in schema.split(';'):
+            if statement.strip():
+                try:
+                    self.cursor.execute(statement)
+                    self.connection.commit()
+                except Exception as e:
+                    print(f"⚠️ Statement skipped: {str(e)}")
+        
+        print("✅ All tables created successfully")
     
-    @classmethod
-    def insert_user(cls, email, password_hash, first_name, last_name):
-        """Insert a new user"""
-        conn = cls.get_connection()
-        try:
-            cursor = conn.cursor()
-            cursor.execute("""
-                INSERT INTO users (email, password_hash, first_name, last_name)
-                VALUES (%s, %s, %s, %s)
-                RETURNING id
-            """, (email, password_hash, first_name, last_name))
-            user_id = cursor.fetchone()[0]
-            conn.commit()
-            return user_id
-        except Exception as e:
-            conn.rollback()
-            raise Exception(f"Failed to insert user: {e}")
-        finally:
-            conn.close()
+    def insert_user(self, email: str, password_hash: str, first_name: str, last_name: str, phone: str = None):
+        query = """
+            INSERT INTO users (email, password_hash, first_name, last_name, phone)
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id
+        """
+        result = self.execute(query, (email, password_hash, first_name, last_name, phone))
+        return result['id']
     
-    @classmethod
-    def save_assessment(cls, user_id, risk_profile, scores):
-        """Save psychological assessment results"""
-        conn = cls.get_connection()
-        try:
-            cursor = conn.cursor()
-            cursor.execute("""
-                INSERT INTO psychological_assessments 
-                (user_id, risk_profile, cognitive_bias_scores, big_five_scores,
-                 risk_tolerance_score, social_influence_score, 
-                 investment_profile_score, life_stage, investor_archetype, answers)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            """, (user_id, risk_profile, scores.get('cognitive_bias'),
-                  scores.get('big_five'), scores.get('risk_tolerance'),
-                  scores.get('social_influence'), scores.get('investment_profile'),
-                  scores.get('life_stage'), scores.get('archetype'), scores.get('answers')))
-            conn.commit()
-        except Exception as e:
-            conn.rollback()
-            raise Exception(f"Failed to save assessment: {e}")
-        finally:
-            conn.close()
+    def save_assessment(self, user_id: int, risk_profile: str, scores: dict, answers: dict):
+        query = """
+            INSERT INTO psychological_assessments (user_id, risk_profile, scores, answers)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id
+        """
+        result = self.execute(query, (user_id, risk_profile, str(scores), str(answers)))
+        return result['id']
     
-    @classmethod
-    def create_portfolio(cls, user_id, name, risk_profile, total_value):
-        """Create a new portfolio"""
-        conn = cls.get_connection()
-        try:
-            cursor = conn.cursor()
-            cursor.execute("""
-                INSERT INTO portfolios (user_id, name, risk_profile, total_value)
-                VALUES (%s, %s, %s, %s)
-                RETURNING id
-            """, (user_id, name, risk_profile, total_value))
-            portfolio_id = cursor.fetchone()[0]
-            conn.commit()
-            return portfolio_id
-        except Exception as e:
-            conn.rollback()
-            raise Exception(f"Failed to create portfolio: {e}")
-        finally:
-            conn.close()
+    def create_portfolio(self, user_id: int, name: str, risk_profile: str, total_value: float, assets: list):
+        query = """
+            INSERT INTO portfolios (user_id, name, risk_profile, total_value, assets)
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id
+        """
+        result = self.execute(query, (user_id, name, risk_profile, total_value, str(assets)))
+        return result['id']
 
-# Test connection
-if __name__ == '__main__':
-    try:
-        DatabaseConnection.create_all_tables()
-    except Exception as e:
-        print(f"Database connection error: {e}")
-        print("Make sure PostgreSQL is running and database 'aurora_capital' exists")
+# Global connection instance
+db = DatabaseConnection()

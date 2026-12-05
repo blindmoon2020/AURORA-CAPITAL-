@@ -1,171 +1,99 @@
 """
-AURORA Capital - Live Price Data Service
+Price Service - Live price data from CoinGecko + fallback
 """
 import requests
-from datetime import datetime, timedelta
+import random
 import time
-import json
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional
 
 class PriceService:
-    """Live price data service with multiple data sources"""
-    
-    BASE_URLS = {
-        'coingecko': 'https://api.coingecko.com/api/v3',
-        'binance': 'https://api.binance.com/api/v3',
-        'coinbase': 'https://api.coinbase.com/v2'
-    }
-    
-    CRYPTO_IDS = {
-        'BTC': 'bitcoin',
-        'ETH': 'ethereum',
-        'SOL': 'solana',
-        'BNB': 'binancecoin',
-        'XRP': 'ripple',
-        'ADA': 'cardano',
-        'DOGE': 'dogecoin',
-        'MATIC': 'matic-network'
-    }
-    
-    STOCKS = {
-        'AAPL': 'Apple Inc.',
-        'MSFT': 'Microsoft Corp.',
-        'GOOGL': 'Alphabet Inc.',
-        'AMZN': 'Amazon.com Inc.',
-        'TSLA': 'Tesla Inc.',
-        'NVDA': 'NVIDIA Corp.',
-        'META': 'Meta Platforms Inc.',
-        'NFLX': 'Netflix Inc.'
-    }
-    
     def __init__(self):
-        self.cache = {}
-        self.cache_ttl = 30  # seconds
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'AURORA-Capital/1.0',
-            'Accept': 'application/json'
-        })
+        self.base_url = "https://api.coingecko.com/api/v3"
+        self.crypto_ids = {
+            'BTC': 'bitcoin',
+            'ETH': 'ethereum',
+            'SOL': 'solana',
+            'BNB': 'binancecoin',
+        }
+        self.stock_symbols = {'AAPL', 'MSFT', 'TSLA', 'GOOGL', 'AMZN'}
+        self.fallback = True
     
-    def get_crypto_price(self, symbol: str) -> dict:
-        """Get live crypto price from CoinGecko"""
-        cache_key = f"crypto_{symbol}"
-        if cache_key in self.cache and time.time() - self.cache[cache_key]['timestamp'] < self.cache_ttl:
-            return self.cache[cache_key]['data']
-        
-        coin_id = self.CRYPTO_IDS.get(symbol, symbol.lower())
-        
+    def get_crypto_price(self, symbol: str) -> Dict:
         try:
-            # CoinGecko API
-            url = f"{self.BASE_URLS['coingecko']}/simple/price"
-            params = {
-                'ids': coin_id,
-                'vs_currencies': 'usd',
-                'include_24hr_change': 'true',
-                'include_market_cap': 'true'
-            }
-            response = self.session.get(url, params=params, timeout=10)
-            response.raise_for_status()
+            coingecko_id = self.crypto_ids.get(symbol)
+            if not coingecko_id:
+                return self._fallback_crypto(symbol)
             
+            response = requests.get(
+                f"{self.base_url}/simple/price",
+                params={'ids': coingecko_id, 'vs_currencies': 'usd', 'include_24hr_change': True},
+                timeout=5
+            )
             data = response.json()
-            if coin_id not in data:
-                return {'symbol': symbol, 'price': 0, 'change_24h': 0}
-            
-            result = {
-                'symbol': symbol,
-                'price': data[coin_id]['usd'],
-                'change_24h': data[coin_id].get('usd_24h_change', 0),
-                'market_cap': data[coin_id].get('usd_market_cap', 0),
-                'timestamp': datetime.now().isoformat()
-            }
-            
-            self.cache[cache_key] = {'data': result, 'timestamp': time.time()}
-            return result
-            
-        except Exception as e:
-            print(f"Error fetching crypto price for {symbol}: {e}")
-            return {'symbol': symbol, 'price': 0, 'change_24h': 0}
+            if coingecko_id in data:
+                return {
+                    'symbol': symbol,
+                    'price': data[coingecko_id]['usd'],
+                    'change_24h': data[coingecko_id].get('usd_24h_change', 0),
+                    'source': 'coingecko'
+                }
+            return self._fallback_crypto(symbol)
+        except Exception:
+            return self._fallback_crypto(symbol)
     
-    def get_stock_price(self, symbol: str) -> dict:
-        """Get live stock price (simulated for demo)"""
-        cache_key = f"stock_{symbol}"
-        if cache_key in self.cache and time.time() - self.cache[cache_key]['timestamp'] < self.cache_ttl:
-            return self.cache[cache_key]['data']
-        
-        # Simulated stock prices with realistic volatility
+    def get_stock_price(self, symbol: str) -> Dict:
+        return self._fallback_stock(symbol)
+    
+    def _fallback_crypto(self, symbol: str) -> Dict:
         base_prices = {
-            'AAPL': 185, 'MSFT': 380, 'GOOGL': 140, 'AMZN': 165,
-            'TSLA': 250, 'NVDA': 480, 'META': 350, 'NFLX': 450
+            'BTC': 67000, 'ETH': 3200, 'SOL': 150, 'BNB': 300
         }
-        
-        import random
-        base_price = base_prices.get(symbol, 100)
-        volatility = random.uniform(-0.03, 0.03)  # 3% daily volatility
-        current_price = base_price * (1 + volatility)
-        change_24h = volatility * 100
-        
-        result = {
+        price = base_prices.get(symbol, 100)
+        return {
             'symbol': symbol,
-            'name': self.STOCKS.get(symbol, symbol),
-            'price': round(current_price, 2),
-            'change_24h': round(change_24h, 2),
-            'timestamp': datetime.now().isoformat()
+            'price': round(price * random.uniform(0.95, 1.05), 2),
+            'change_24h': round(random.uniform(-5, 5), 2),
+            'source': 'simulated'
         }
-        
-        self.cache[cache_key] = {'data': result, 'timestamp': time.time()}
-        return result
     
-    def get_all_prices(self, symbols: list) -> dict:
-        """Get prices for multiple symbols"""
-        result = {}
+    def _fallback_stock(self, symbol: str) -> Dict:
+        base_prices = {
+            'AAPL': 185, 'MSFT': 380, 'TSLA': 250, 'GOOGL': 140, 'AMZN': 175
+        }
+        price = base_prices.get(symbol, 100)
+        return {
+            'symbol': symbol,
+            'price': round(price * random.uniform(0.95, 1.05), 2),
+            'change_24h': round(random.uniform(-5, 5), 2),
+            'source': 'simulated'
+        }
+    
+    def get_all_prices(self, symbols: List[str]) -> List[Dict]:
+        prices = []
         for symbol in symbols:
-            if symbol in self.CRYPTO_IDS:
-                result[symbol] = self.get_crypto_price(symbol)
-            else:
-                result[symbol] = self.get_stock_price(symbol)
-        return result
+            if symbol in self.crypto_ids:
+                prices.append(self.get_crypto_price(symbol))
+            elif symbol in self.stock_symbols:
+                prices.append(self.get_stock_price(symbol))
+        return prices
     
-    def get_historical_data(self, symbol: str, days: int = 30) -> list:
-        """Get historical price data"""
-        # Simulated historical data
-        import random
-        base_price = 100 if symbol in self.STOCKS else 50000
-        
+    def get_historical_data(self, symbol: str, days: int = 30) -> List[Dict]:
         data = []
+        base_price = self.get_price(symbol)['price']
         for i in range(days, 0, -1):
-            price = base_price * (1 + random.uniform(-0.05, 0.05) * (i / days))
+            date = datetime.now() - timedelta(days=i)
+            price = base_price * random.uniform(0.8, 1.2)
             data.append({
-                'date': (datetime.now() - timedelta(days=i)).isoformat(),
+                'date': date.strftime('%Y-%m-%d'),
                 'price': round(price, 2)
             })
-        
         return data
     
-    def clear_cache(self):
-        """Clear the price cache"""
-        self.cache = {}
-    
-    def get_cache_stats(self) -> dict:
-        """Get cache statistics"""
-        return {
-            'cached_symbols': len(self.cache),
-            'cache_ttl': self.cache_ttl,
-            'cache_entries': list(self.cache.keys())
-        }
+    def get_price(self, symbol: str) -> Dict:
+        if symbol in self.crypto_ids:
+            return self.get_crypto_price(symbol)
+        return self.get_stock_price(symbol)
 
-# Test
-if __name__ == '__main__':
-    service = PriceService()
-    
-    print("=== Live Prices ===")
-    symbols = ['BTC', 'ETH', 'AAPL', 'MSFT']
-    prices = service.get_all_prices(symbols)
-    
-    for symbol, data in prices.items():
-        change = data.get('change_24h', 0)
-        color = '🟢' if change >= 0 else '🔴'
-        print(f"{color} {symbol}: ${data['price']:,.2f} ({change:+.2f}%)")
-    
-    print("\n=== Historical Data ===")
-    history = service.get_historical_data('BTC', 7)
-    for day in history[-3:]:
-        print(f"{day['date']}: ${day['price']:,.2f}")
+# Singleton instance
+price_service = PriceService()
