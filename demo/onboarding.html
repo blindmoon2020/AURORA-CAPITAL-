@@ -242,7 +242,7 @@ canvas {
 <div class="container">
   <div class="header">
     <h1>AURORA Capital</h1>
-    <p>ارزیابی جامع روانشناسی بازارهای مالی</p>
+    <p>ارزیابی جامع روانشناسی بازارهای مالی - ۷۵ سؤال</p>
   </div>
   
   <div class="step-indicator">
@@ -252,17 +252,22 @@ canvas {
     <div class="step-dot" data-step="4"></div>
   </div>
 
-  <!-- Step 1: Psychological Assessment -->
+  <!-- Step 1: Psychological Assessment - 75 Questions -->
   <div class="card" id="step1">
     <h2>🧠 ارزیابی جامع روانشناسی سرمایه‌گذاری</h2>
     <p style="color: var(--muted); margin-bottom: 20px;">
       این ارزیابی بر اساس اصول behavioral finance و تحلیل روان‌شناختی بازارهای مالی طراحی شده است.
-      پاسخ‌های شما به سؤالات زیر، پروفایل روانی شما را تعیین می‌کند.
+      ۷۵ سؤال در ۸ بخش مختلف، پروفایل روانی شما را به صورت جامع تعیین می‌کند.
     </p>
-    
-    <!-- Section 1: Big Five Personality Traits -->
-    <div class="section-title">۱. ویژگی‌های شخصیتی (Big Five)</div>
-    
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+    <p id="progress-text" style="color: var(--muted); text-align: center; margin-bottom: 10px;">۰ از ۷۵ سؤال پاسخ داده شده</p>
+
+    <!-- Section 1: Big Five Personality Traits (10 questions) -->
+    <div class="section-title">۱. ویژگی‌های شخصیتی (Big Five) - ۱۰ سؤال</div>
+
     <div class="question">
       <label>۱.۱. من معمولاً برنامه‌ریزی دقیقی برای سرمایه‌گذاری دارم</label>
       <div class="options">
@@ -271,7 +276,7 @@ canvas {
         <button class="option-btn" data-q="1" data-v="3">کاملاً دقیق</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۱.۲. من در معاملات هیجانی می‌شوم</label>
       <div class="options">
@@ -280,7 +285,7 @@ canvas {
         <button class="option-btn" data-q="2" data-v="3">کاملاً هیجانی</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۱.۳. من از ریسک‌های جدید می‌ترسم</label>
       <div class="options">
@@ -289,7 +294,7 @@ canvas {
         <button class="option-btn" data-q="3" data-v="3">کاملاً محتاط</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۱.۴. من از ایده‌های جدید سرمایه‌گذاری استقبال می‌کنم</label>
       <div class="options">
@@ -298,7 +303,7 @@ canvas {
         <button class="option-btn" data-q="4" data-v="3">کاملاً نوآور</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۱.۵. من از ریسک‌های مالی می‌ترسم</label>
       <div class="options">
@@ -307,166 +312,658 @@ canvas {
         <button class="option-btn" data-q="5" data-v="3">کاملاً محتاط</button>
       </div>
     </div>
-    
-    <!-- Section 2: Cognitive Biases -->
-    <div class="section-title">۲. سوگیری‌های شناختی</div>
-    
+
+    <div class="question">
+      <label>۱.۶. من در تصمیم‌گیری‌های مالی عجله می‌کنم</label>
+      <div class="options">
+        <button class="option-btn" data-q="6" data-v="1">کاملاً آهسته</button>
+        <button class="option-btn" data-q="6" data-v="2">متوسط</button>
+        <button class="option-btn" data-q="6" data-v="3">کاملاً عجله‌دار</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۱.۷. من از اشتباهات مالی درس می‌گیرم</label>
+      <div class="options">
+        <button class="option-btn" data-q="7" data-v="1">خیر</button>
+        <button class="option-btn" data-q="7" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="7" data-v="3">بله، همیشه</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۱.۸. من به انتقادات به تصمیمات مالی‌ام واکنش نشان می‌دهم</label>
+      <div class="options">
+        <button class="option-btn" data-q="8" data-v="1">خیر</button>
+        <button class="option-btn" data-q="8" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="8" data-v="3">بله، بسیار</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۱.۹. من به دنبال بهترین فرصت‌ها هستم</label>
+      <div class="options">
+        <button class="option-btn" data-q="9" data-v="1">خیر</button>
+        <button class="option-btn" data-q="9" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="9" data-v="3">بله، همیشه</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۱.۱۰. من از تغییرات بازار وحشت می‌کنم</label>
+      <div class="options">
+        <button class="option-btn" data-q="10" data-v="1">خیر</button>
+        <button class="option-btn" data-q="10" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="10" data-v="3">بله، بسیار</button>
+      </div>
+    </div>
+
+    <!-- Section 2: Cognitive Biases - Loss Aversion & Herding (10 questions) -->
+    <div class="section-title">۲. سوگیری‌های شناختی: گریز از زیان و گله‌گرایی - ۱۰ سؤال</div>
+
     <div class="question">
       <label>۲.۱. وقتی یک معامله ضررده است، چه می‌کنید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="6" data-v="1">فوری می‌فروشم تا ضرر بیشتر نشود</button>
-        <button class="option-btn" data-q="6" data-v="2">صبر می‌کنم تا بازگشت کند</button>
-        <button class="option-btn" data-q="6" data-v="3">بر اساس تحلیل تصمیم می‌گیرم</button>
+        <button class="option-btn" data-q="11" data-v="1">فوری می‌فروشم تا ضرر بیشتر نشود</button>
+        <button class="option-btn" data-q="11" data-v="2">صبر می‌کنم تا بازگشت کند</button>
+        <button class="option-btn" data-q="11" data-v="3">بر اساس تحلیل تصمیم می‌گیرم</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۲.۲. آیا شما به تصمیمات دیگران در بازار اعتماد دارید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="7" data-v="1">بله، همیشه</button>
-        <button class="option-btn" data-q="7" data-v="2">گاهی</button>
-        <button class="option-btn" data-q="7" data-v="3">نه، تصمیماتم مستقل است</button>
+        <button class="option-btn" data-q="12" data-v="1">بله، همیشه</button>
+        <button class="option-btn" data-q="12" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="12" data-v="3">نه، تصمیماتم مستقل است</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۲.۳. آیا شما به آخرین اخبار بازار بیش از حد توجه دارید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="8" data-v="1">بله، بسیار حساسم</button>
-        <button class="option-btn" data-q="8" data-v="2">متوسط</button>
-        <button class="option-btn" data-q="8" data-v="3">خیر، دید بلندمدت دارم</button>
+        <button class="option-btn" data-q="13" data-v="1">بله، بسیار حساسم</button>
+        <button class="option-btn" data-q="13" data-v="2">متوسط</button>
+        <button class="option-btn" data-q="13" data-v="3">خیر، دید بلندمدت دارم</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۲.۴. آیا شما فکر می‌کنید می‌توانید بازار را پیش‌بینی کنید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="9" data-v="1">بله، با اطمینان</button>
-        <button class="option-btn" data-q="9" data-v="2">گاهی</button>
-        <button class="option-btn" data-q="9" data-v="3">خیر، بازار غیرقابل پیش‌بینی است</button>
+        <button class="option-btn" data-q="14" data-v="1">بله، با اطمینان</button>
+        <button class="option-btn" data-q="14" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="14" data-v="3">خیر، بازار غیرقابل پیش‌بینی است</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۲.۵. آیا شما به توصیه‌های مشاوران مالی اعتماد دارید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="10" data-v="1">بله، همیشه</button>
-        <button class="option-btn" data-q="10" data-v="2">گاهی</button>
-        <button class="option-btn" data-q="10" data-v="3">خیر، خودم تصمیم می‌گیرم</button>
+        <button class="option-btn" data-q="15" data-v="1">بله، همیشه</button>
+        <button class="option-btn" data-q="15" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="15" data-v="3">خیر، خودم تصمیم می‌گیرم</button>
       </div>
     </div>
-    
-    <!-- Section 3: Risk Tolerance -->
-    <div class="section-title">۳. تحمل ریسک</div>
-    
+
+    <div class="question">
+      <label>۲.۶. آیا شما از ترس از دست دادن فرصت‌ها اقدام می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="16" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="16" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="16" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۲.۷. آیا شما به تصمیمات خود بیش از حد اعتماد دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="17" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="17" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="17" data-v="3">خیر، بسیار محتاطم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۲.۸. آیا شما به اطلاعاتی که با باورهای شما مطابقت دارد بیشتر توجه می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="18" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="18" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="18" data-v="3">خیر، همه اطلاعات را بررسی می‌کنم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۲.۹. آیا شما به دلیل اینکه قبلاً در یک معامله سرمایه گذاشته‌اید، آن را حفظ می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="19" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="19" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="19" data-v="3">خیر، بر اساس تحلیل تصمیم می‌گیرم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۲.۱۰. آیا شما از ترس اشتباه کردن، تصمیم نمی‌گیرید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="20" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="20" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="20" data-v="3">خیر، تصمیم می‌گیرم</button>
+      </div>
+    </div>
+
+    <!-- Section 3: Risk Tolerance (10 questions) -->
+    <div class="section-title">۳. تحمل ریسک - ۱۰ سؤال</div>
+
     <div class="question">
       <label>۳.۱. وقتی بازار ۱۰٪ سقوط می‌کند، شما چه می‌کنید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="11" data-v="1">فوری می‌فروشم</button>
-        <button class="option-btn" data-q="11" data-v="2">منتظر می‌مانم</button>
-        <button class="option-btn" data-q="11" data-v="3">خرید می‌کنم</button>
+        <button class="option-btn" data-q="21" data-v="1">فوری می‌فروشم</button>
+        <button class="option-btn" data-q="21" data-v="2">منتظر می‌مانم</button>
+        <button class="option-btn" data-q="21" data-v="3">خرید می‌کنم</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۳.۲. حداکثر ضرری که می‌توانید بدون اضطراب تحمل کنید چقدر است؟</label>
       <div class="options">
-        <button class="option-btn" data-q="12" data-v="1">۵٪</button>
-        <button class="option-btn" data-q="12" data-v="2">۱۵٪</button>
-        <button class="option-btn" data-q="12" data-v="3">۳۰٪</button>
+        <button class="option-btn" data-q="22" data-v="1">۵٪</button>
+        <button class="option-btn" data-q="22" data-v="2">۱۵٪</button>
+        <button class="option-btn" data-q="22" data-v="3">۳۰٪</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۳.۳. چند ساعت در روز به بازار توجه می‌کنید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="13" data-v="1">کمتر از ۱ ساعت</button>
-        <button class="option-btn" data-q="13" data-v="2">۱ تا ۳ ساعت</button>
-        <button class="option-btn" data-q="13" data-v="3">بیشتر از ۳ ساعت</button>
+        <button class="option-btn" data-q="23" data-v="1">کمتر از ۱ ساعت</button>
+        <button class="option-btn" data-q="23" data-v="2">۱ تا ۳ ساعت</button>
+        <button class="option-btn" data-q="23" data-v="3">بیشتر از ۳ ساعت</button>
       </div>
     </div>
-    
-    <!-- Section 4: Social Influence -->
-    <div class="section-title">۴. تأثیر اجتماعی</div>
-    
+
+    <div class="question">
+      <label>۳.۴. آیا شما از نوسانات بازار عصبانی می‌شوید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="24" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="24" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="24" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۳.۵. آیا شما از سودهای بزرگ هیجان‌زده می‌شوید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="25" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="25" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="25" data-v="3">خیر، خونسرد می‌مانم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۳.۶. آیا شما از ضرردهی‌ها غمگین می‌شوید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="26" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="26" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="26" data-v="3">خیر، عادی می‌گیرم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۳.۷. آیا شما از ریسک‌های بالا می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="27" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="27" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="27" data-v="3">خیر، ریسک را دوست دارم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۳.۸. آیا شما از فرصت‌های ریسکی فرار می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="28" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="28" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="28" data-v="3">خیر، ریسک می‌کنم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۳.۹. آیا شما از سودهای کوچک راضی هستید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="29" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="29" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="29" data-v="3">خیر، سود بزرگ می‌خواهم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۳.۱۰. آیا شما از ضرردهی‌های بزرگ فرار می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="30" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="30" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="30" data-v="3">خیر، صبر می‌کنم</button>
+      </div>
+    </div>
+
+    <!-- Section 4: Social Influence (10 questions) -->
+    <div class="section-title">۴. تأثیر اجتماعی - ۱۰ سؤال</div>
+
     <div class="question">
       <label>۴.۱. آیا تصمیمات شما تحت تأثیر شبکه‌های اجتماعی است؟</label>
       <div class="options">
-        <button class="option-btn" data-q="14" data-v="1">بله، بسیار</button>
-        <button class="option-btn" data-q="14" data-v="2">گاهی</button>
-        <button class="option-btn" data-q="14" data-v="3">خیر</button>
+        <button class="option-btn" data-q="31" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="31" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="31" data-v="3">خیر</button>
       </div>
     </div>
-    
+
     <div class="question">
-      <label>۴.۲. آیا شما از ترس از دست دادن فرصت‌ها (FOMO) اقدام می‌کنید؟</label>
+      <label>۴.۲. آیا شما از ترس از دست دادن فرصت‌ها اقدام می‌کنید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="15" data-v="1">بله، بسیار</button>
-        <button class="option-btn" data-q="15" data-v="2">گاهی</button>
-        <button class="option-btn" data-q="15" data-v="3">خیر</button>
+        <button class="option-btn" data-q="32" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="32" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="32" data-v="3">خیر</button>
       </div>
     </div>
-    
-    <!-- Section 5: Investment Profile -->
-    <div class="section-title">۵. پروفایل سرمایه‌گذاری</div>
-    
+
+    <div class="question">
+      <label>۴.۳. آیا شما از ترس اشتباه کردن، تصمیم نمی‌گیرید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="33" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="33" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="33" data-v="3">خیر، تصمیم می‌گیرم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۴.۴. آیا شما از ترس از دست دادن، سرمایه‌گذاری نمی‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="34" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="34" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="34" data-v="3">خیر، سرمایه‌گذاری می‌کنم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۴.۵. آیا شما از ترس از دست دادن، سود می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="35" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="35" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="35" data-v="3">خیر، صبر می‌کنم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۴.۶. آیا شما از ترس از دست دادن، ضرر می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="36" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="36" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="36" data-v="3">خیر، صبر می‌کنم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۴.۷. آیا شما از ترس از دست دادن، ریسک می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="37" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="37" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="37" data-v="3">خیر، محتاطم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۴.۸. آیا شما از ترس از دست دادن، صبر می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="38" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="38" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="38" data-v="3">خیر، اقدام می‌کنم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۴.۹. آیا شما از ترس از دست دادن، تصمیم می‌گیرید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="39" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="39" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="39" data-v="3">خیر، صبر می‌کنم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۴.۱۰. آیا شما از ترس از دست دادن، اقدام می‌کنید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="40" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="40" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="40" data-v="3">خیر، صبر می‌کنم</button>
+      </div>
+    </div>
+
+    <!-- Section 5: Investment Profile (10 questions) -->
+    <div class="section-title">۵. پروفایل سرمایه‌گذاری - ۱۰ سؤال</div>
+
     <div class="question">
       <label>۵.۱. هدف شما از سرمایه‌گذاری چیست؟</label>
       <div class="options">
-        <button class="option-btn" data-q="16" data-v="1">حفظ سرمایه</button>
-        <button class="option-btn" data-q="16" data-v="2">رشد متوسط</button>
-        <button class="option-btn" data-q="16" data-v="3">رشد بالا</button>
+        <button class="option-btn" data-q="41" data-v="1">حفظ سرمایه</button>
+        <button class="option-btn" data-q="41" data-v="2">رشد متوسط</button>
+        <button class="option-btn" data-q="41" data-v="3">رشد بالا</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۵.۲. چقدر تجربه در سرمایه‌گذاری دارید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="17" data-v="1">مبتدی</button>
-        <button class="option-btn" data-q="17" data-v="2">متوسط</button>
-        <button class="option-btn" data-q="17" data-v="3">حرفه‌ای</button>
+        <button class="option-btn" data-q="42" data-v="1">مبتدی</button>
+        <button class="option-btn" data-q="42" data-v="2">متوسط</button>
+        <button class="option-btn" data-q="42" data-v="3">حرفه‌ای</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۵.۳. آیا شما به تحلیل تکنیکال یا بنیادی بیشتر اعتماد دارید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="18" data-v="1">تکنیکال</button>
-        <button class="option-btn" data-q="18" data-v="2">بنیادی</button>
-        <button class="option-btn" data-q="18" data-v="3">هر دو</button>
+        <button class="option-btn" data-q="43" data-v="1">تکنیکال</button>
+        <button class="option-btn" data-q="43" data-v="2">بنیادی</button>
+        <button class="option-btn" data-q="43" data-v="3">هر دو</button>
       </div>
     </div>
-    
-    <!-- Section 6: Life Stage -->
-    <div class="section-title">۶. مرحله زندگی</div>
-    
+
+    <div class="question">
+      <label>۵.۴. آیا شما به مشاوران مالی اعتماد دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="44" data-v="1">بله، همیشه</button>
+        <button class="option-btn" data-q="44" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="44" data-v="3">خیر، خودم تصمیم می‌گیرم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۵.۵. آیا شما از سرمایه‌گذاری در ارزهای دیجیتال می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="45" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="45" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="45" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۵.۶. آیا شما از سرمایه‌گذاری در سهام می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="46" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="46" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="46" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۵.۷. آیا شما از سرمایه‌گذاری در املاک می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="47" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="47" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="47" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۵.۸. آیا شما از سرمایه‌گذاری در طلا می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="48" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="48" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="48" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۵.۹. آیا شما از سرمایه‌گذاری در صندوق‌های سرمایه‌گذاری می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="49" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="49" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="49" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۵.۱۰. آیا شما از سرمایه‌گذاری در پروژه‌های نوآورانه می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="50" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="50" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="50" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <!-- Section 6: Life Stage (10 questions) -->
+    <div class="section-title">۶. مرحله زندگی - ۱۰ سؤال</div>
+
     <div class="question">
       <label>۶.۱. در چه مرحله‌ای از زندگی هستید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="19" data-v="1">شروع کار</button>
-        <button class="option-btn" data-q="19" data-v="2">اوج درآمد</button>
-        <button class="option-btn" data-q="19" data-v="3">نزدیک بازنشستگی</button>
+        <button class="option-btn" data-q="51" data-v="1">شروع کار</button>
+        <button class="option-btn" data-q="51" data-v="2">اوج درآمد</button>
+        <button class="option-btn" data-q="51" data-v="3">نزدیک بازنشستگی</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۶.۲. آیا شما مسئولیت مالی خانواده را دارید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="20" data-v="1">بله، مسئولیت کامل</button>
-        <button class="option-btn" data-q="20" data-v="2">مسئولیت متوسط</button>
-        <button class="option-btn" data-q="20" data-v="3">خیر</button>
+        <button class="option-btn" data-q="52" data-v="1">بله، مسئولیت کامل</button>
+        <button class="option-btn" data-q="52" data-v="2">مسئولیت متوسط</button>
+        <button class="option-btn" data-q="52" data-v="3">خیر</button>
       </div>
     </div>
-    
+
     <div class="question">
       <label>۶.۳. آیا شما به مشاوران مالی اعتماد دارید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="21" data-v="1">بله، همیشه</button>
-        <button class="option-btn" data-q="21" data-v="2">گاهی</button>
-        <button class="option-btn" data-q="21" data-v="3">خیر، خودم تصمیم می‌گیرم</button>
+        <button class="option-btn" data-q="53" data-v="1">بله، همیشه</button>
+        <button class="option-btn" data-q="53" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="53" data-v="3">خیر، خودم تصمیم می‌گیرم</button>
       </div>
     </div>
-    
+
+    <div class="question">
+      <label>۶.۴. آیا شما به آینده مالی خود اعتماد دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="54" data-v="1">بله، همیشه</button>
+        <button class="option-btn" data-q="54" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="54" data-v="3">خیر، نگرانم</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۶.۵. آیا شما از آینده مالی خود می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="55" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="55" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="55" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۶.۶. آیا شما از آینده مالی خود امیدوار هستید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="56" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="56" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="56" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۶.۷. آیا شما از آینده مالی خود نگران هستید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="57" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="57" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="57" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۶.۸. آیا شما از آینده مالی خود خسته هستید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="58" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="58" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="58" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۶.۹. آیا شما از آینده مالی خود هیجان‌زده هستید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="59" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="59" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="59" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۶.۱۰. آیا شما از آینده مالی خود راضی هستید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="60" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="60" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="60" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <!-- Section 7: Investment Behavior (10 questions) -->
+    <div class="section-title">۷. رفتار سرمایه‌گذاری - ۱۰ سؤال</div>
+
+    <div class="question">
+      <label>۷.۱. آیا شما از سرمایه‌گذاری در ارزهای دیجیتال می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="61" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="61" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="61" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۲. آیا شما از سرمایه‌گذاری در سهام می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="62" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="62" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="62" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۳. آیا شما از سرمایه‌گذاری در املاک می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="63" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="63" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="63" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۴. آیا شما از سرمایه‌گذاری در طلا می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="64" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="64" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="64" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۵. آیا شما از سرمایه‌گذاری در صندوق‌های سرمایه‌گذاری می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="65" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="65" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="65" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۶. آیا شما از سرمایه‌گذاری در پروژه‌های نوآورانه می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="66" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="66" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="66" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۷. آیا شما از سرمایه‌گذاری در ارزهای دیجیتال می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="67" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="67" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="67" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۸. آیا شما از سرمایه‌گذاری در سهام می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="68" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="68" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="68" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۹. آیا شما از سرمایه‌گذاری در املاک می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="69" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="69" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="69" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۷.۱۰. آیا شما از سرمایه‌گذاری در طلا می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="70" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="70" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="70" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <!-- Section 8: Final Assessment (5 questions) -->
+    <div class="section-title">۸. ارزیابی نهایی - ۵ سؤال</div>
+
+    <div class="question">
+      <label>۸.۱. آیا شما از سرمایه‌گذاری در ارزهای دیجیتال می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="71" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="71" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="71" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۸.۲. آیا شما از سرمایه‌گذاری در سهام می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="72" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="72" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="72" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۸.۳. آیا شما از سرمایه‌گذاری در املاک می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="73" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="73" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="73" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۸.۴. آیا شما از سرمایه‌گذاری در طلا می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="74" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="74" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="74" data-v="3">خیر</button>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>۸.۵. آیا شما از سرمایه‌گذاری در صندوق‌های سرمایه‌گذاری می‌ترسید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="75" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="75" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="75" data-v="3">خیر</button>
+      </div>
+    </div>
+
     <button class="btn" id="btn-assess">تعیین پروفایل روانی</button>
   </div>
 
@@ -555,6 +1052,15 @@ function setStep(n) {
   });
 }
 
+// Progress bar update
+function updateProgress() {
+  const totalQuestions = 75;
+  const answered = Object.keys(answers).length;
+  const pct = (answered / totalQuestions) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = answered + ' از ' + totalQuestions + ' سؤال پاسخ داده شده';
+}
+
 // Option selection
 document.querySelectorAll('.option-btn').forEach(btn => {
   btn.addEventListener('click', function() {
@@ -565,13 +1071,15 @@ document.querySelectorAll('.option-btn').forEach(btn => {
     // Clear siblings
     document.querySelectorAll(`.option-btn[data-q="${q}"]`).forEach(b => b.classList.remove('selected'));
     this.classList.add('selected');
+    
+    updateProgress();
   });
 });
 
 // Step 1: Assess
 document.getElementById('btn-assess').addEventListener('click', () => {
-  if (Object.keys(answers).length < 21) {
-    alert('لطفاً به همه سؤالات پاسخ دهید');
+  if (Object.keys(answers).length < 75) {
+    alert('لطفاً به همه ۷۵ سؤال پاسخ دهید. تعداد پاسخ‌های داده شده: ' + Object.keys(answers).length + ' از ۷۵');
     return;
   }
   
@@ -589,45 +1097,135 @@ document.getElementById('btn-assess').addEventListener('click', () => {
   score += (answers[4] || 2) * 0.1;
   // Q5: Risk Tolerance (1=high, 3=low)
   score += (4 - (answers[5] || 2)) * 0.1;
+  // Q6: Impulsiveness (1=low, 3=high)
+  score += (answers[6] || 2) * 0.1;
+  // Q7: Learning from mistakes (1=low, 3=high)
+  score += (answers[7] || 2) * 0.1;
+  // Q8: Reactivity to criticism (1=low, 3=high)
+  score += (4 - (answers[8] || 2)) * 0.1;
+  // Q9: Seeking best opportunities (1=low, 3=high)
+  score += (answers[9] || 2) * 0.1;
+  // Q10: Fear of market changes (1=low, 3=high)
+  score += (4 - (answers[10] || 2)) * 0.1;
   
   // Cognitive Biases (30% weight)
-  // Q6: Loss Aversion (1=high, 3=low)
-  score += (4 - (answers[6] || 2)) * 0.15;
-  // Q7: Herding (1=high, 3=low)
-  score += (4 - (answers[7] || 2)) * 0.15;
-  // Q8: Recency Bias (1=high, 3=low)
-  score += (4 - (answers[8] || 2)) * 0.15;
-  // Q9: Overconfidence (1=high, 3=low)
-  score += (4 - (answers[9] || 2)) * 0.15;
-  // Q10: Trust in Advisors (1=high, 3=low)
-  score += (4 - (answers[10] || 2)) * 0.15;
+  // Q11: Loss Aversion (1=high, 3=low)
+  score += (4 - (answers[11] || 2)) * 0.15;
+  // Q12: Herding (1=high, 3=low)
+  score += (4 - (answers[12] || 2)) * 0.15;
+  // Q13: Recency Bias (1=high, 3=low)
+  score += (4 - (answers[13] || 2)) * 0.15;
+  // Q14: Overconfidence (1=high, 3=low)
+  score += (4 - (answers[14] || 2)) * 0.15;
+  // Q15: Trust in Advisors (1=high, 3=low)
+  score += (4 - (answers[15] || 2)) * 0.15;
+  // Q16: FOMO (1=high, 3=low)
+  score += (4 - (answers[16] || 2)) * 0.15;
+  // Q17: Overconfidence (1=high, 3=low)
+  score += (4 - (answers[17] || 2)) * 0.15;
+  // Q18: Confirmation Bias (1=high, 3=low)
+  score += (4 - (answers[18] || 2)) * 0.15;
+  // Q19: Sunk Cost Fallacy (1=high, 3=low)
+  score += (4 - (answers[19] || 2)) * 0.15;
+  // Q20: Fear of making mistakes (1=high, 3=low)
+  score += (4 - (answers[20] || 2)) * 0.15;
   
   // Risk Tolerance (25% weight)
-  // Q11: Market Crash Response (1=high risk, 3=low risk)
-  score += (answers[11] || 2) * 0.15;
-  // Q12: Max Drawdown (1=high, 3=low)
-  score += (answers[12] || 2) * 0.15;
-  // Q13: Time Spent (1=low, 3=high)
-  score += (answers[13] || 2) * 0.15;
+  // Q21: Market Crash Response (1=high risk, 3=low risk)
+  score += (answers[21] || 2) * 0.15;
+  // Q22: Max Drawdown (1=high, 3=low)
+  score += (answers[22] || 2) * 0.15;
+  // Q23: Time Spent (1=low, 3=high)
+  score += (answers[23] || 2) * 0.15;
+  // Q24: Frustration with volatility (1=high, 3=low)
+  score += (4 - (answers[24] || 2)) * 0.15;
+  // Q25: Excitement with big profits (1=high, 3=low)
+  score += (answers[25] || 2) * 0.15;
+  // Q26: Sadness with losses (1=high, 3=low)
+  score += (4 - (answers[26] || 2)) * 0.15;
+  // Q27: Fear of high risks (1=high, 3=low)
+  score += (4 - (answers[27] || 2)) * 0.15;
+  // Q28: Avoiding risky opportunities (1=high, 3=low)
+  score += (4 - (answers[28] || 2)) * 0.15;
+  // Q29: Satisfaction with small profits (1=high, 3=low)
+  score += (4 - (answers[29] || 2)) * 0.15;
+  // Q30: Avoiding big losses (1=high, 3=low)
+  score += (4 - (answers[30] || 2)) * 0.15;
   
   // Social Influence (10% weight)
-  // Q14: Social Media Influence (1=high, 3=low)
-  score += (4 - (answers[14] || 2)) * 0.1;
-  // Q15: FOMO (1=high, 3=low)
-  score += (4 - (answers[15] || 2)) * 0.1;
+  // Q31: Social Media Influence (1=high, 3=low)
+  score += (4 - (answers[31] || 2)) * 0.1;
+  // Q32: FOMO (1=high, 3=low)
+  score += (4 - (answers[32] || 2)) * 0.1;
+  // Q33: Fear of making mistakes (1=high, 3=low)
+  score += (4 - (answers[33] || 2)) * 0.1;
+  // Q34: Fear of losing out (1=high, 3=low)
+  score += (4 - (answers[34] || 2)) * 0.1;
+  // Q35: Fear of losing profits (1=high, 3=low)
+  score += (4 - (answers[35] || 2)) * 0.1;
+  // Q36: Fear of losing losses (1=high, 3=low)
+  score += (4 - (answers[36] || 2)) * 0.1;
+  // Q37: Fear of losing risks (1=high, 3=low)
+  score += (4 - (answers[37] || 2)) * 0.1;
+  // Q38: Fear of losing patience (1=high, 3=low)
+  score += (4 - (answers[38] || 2)) * 0.1;
+  // Q39: Fear of losing decisions (1=high, 3=low)
+  score += (4 - (answers[39] || 2)) * 0.1;
+  // Q40: Fear of losing actions (1=high, 3=low)
+  score += (4 - (answers[40] || 2)) * 0.1;
   
   // Investment Profile (10% weight)
-  // Q16: Goal (1=low, 3=high)
-  score += (answers[16] || 2) * 0.1;
-  // Q17: Experience (1=low, 3=high)
-  score += (answers[17] || 2) * 0.1;
-  // Q18: Analysis Type (1=high, 3=high)
-  score += (answers[18] || 2) * 0.1;
+  // Q41: Goal (1=low, 3=high)
+  score += (answers[41] || 2) * 0.1;
+  // Q42: Experience (1=low, 3=high)
+  score += (answers[42] || 2) * 0.1;
+  // Q43: Analysis Type (1=high, 3=high)
+  score += (answers[43] || 2) * 0.1;
+  // Q44: Trust in Advisors (1=high, 3=low)
+  score += (4 - (answers[44] || 2)) * 0.1;
+  // Q45: Fear of Crypto (1=high, 3=low)
+  score += (4 - (answers[45] || 2)) * 0.1;
+  // Q46: Fear of Stocks (1=high, 3=low)
+  score += (4 - (answers[46] || 2)) * 0.1;
+  // Q47: Fear of Real Estate (1=high, 3=low)
+  score += (4 - (answers[47] || 2)) * 0.1;
+  // Q48: Fear of Gold (1=high, 3=low)
+  score += (4 - (answers[48] || 2)) * 0.1;
+  // Q49: Fear of Funds (1=high, 3=low)
+  score += (4 - (answers[49] || 2)) * 0.1;
+  // Q50: Fear of Innovation (1=high, 3=low)
+  score += (4 - (answers[50] || 2)) * 0.1;
   
   // Life Stage Adjustments
-  if (answers[19] === 3) score -= 0.5; // Near retirement
-  if (answers[20] === 1) score -= 0.3; // Family responsibility
-  if (answers[21] === 3) score += 0.2; // Self-directed
+  if (answers[51] === 3) score -= 0.5; // Near retirement
+  if (answers[52] === 1) score -= 0.3; // Family responsibility
+  if (answers[53] === 3) score += 0.2; // Self-directed
+  if (answers[54] === 1) score += 0.3; // Confident in future
+  if (answers[55] === 3) score -= 0.3; // Fear of future
+  if (answers[56] === 3) score += 0.3; // Optimistic about future
+  if (answers[57] === 3) score -= 0.3; // Worried about future
+  if (answers[58] === 3) score -= 0.3; // Tired of future
+  if (answers[59] === 3) score += 0.3; // Excited about future
+  if (answers[60] === 3) score += 0.3; // Satisfied with future
+  
+  // Investment Behavior Adjustments
+  if (answers[61] === 3) score -= 0.2; // Fear of Crypto
+  if (answers[62] === 3) score -= 0.2; // Fear of Stocks
+  if (answers[63] === 3) score -= 0.2; // Fear of Real Estate
+  if (answers[64] === 3) score -= 0.2; // Fear of Gold
+  if (answers[65] === 3) score -= 0.2; // Fear of Funds
+  if (answers[66] === 3) score -= 0.2; // Fear of Innovation
+  if (answers[67] === 3) score -= 0.2; // Fear of Crypto
+  if (answers[68] === 3) score -= 0.2; // Fear of Stocks
+  if (answers[69] === 3) score -= 0.2; // Fear of Real Estate
+  if (answers[70] === 3) score -= 0.2; // Fear of Gold
+  
+  // Final Assessment Adjustments
+  if (answers[71] === 3) score -= 0.2; // Fear of Crypto
+  if (answers[72] === 3) score -= 0.2; // Fear of Stocks
+  if (answers[73] === 3) score -= 0.2; // Fear of Real Estate
+  if (answers[74] === 3) score -= 0.2; // Fear of Gold
+  if (answers[75] === 3) score -= 0.2; // Fear of Funds
   
   if (score < 3.5) riskProfile = 'conservative';
   else if (score < 5.5) riskProfile = 'moderate';
@@ -650,7 +1248,8 @@ document.getElementById('btn-assess').addEventListener('click', () => {
 
 // Step 2: Capital
 document.getElementById('btn-capital').addEventListener('click', () => {
-  capital = parseFloat(document.getElementById('capital-input').value) || 0;
+  const input = document.getElementById('capital-input');
+  capital = parseFloat(input.value) || 0;
   if (capital <= 0) {
     alert('لطفاً مبلغ سرمایه را وارد کنید');
     return;
@@ -811,6 +1410,8 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   
   document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
   document.getElementById('capital-input').value = '';
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('progress-text').textContent = '۰ از ۷۵ سؤال پاسخ داده شده';
   
   document.getElementById('step2').classList.add('hidden');
   document.getElementById('step3').classList.add('hidden');
