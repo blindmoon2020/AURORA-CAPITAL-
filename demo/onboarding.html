@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AURORA Capital - Onboarding</title>
+<title>AURORA Capital - Psychological Assessment</title>
 <style>
 :root {
   --bg: #0a0e1a;
@@ -25,7 +25,7 @@ body {
   min-height: 100vh;
 }
 .container {
-  max-width: 800px;
+  max-width: 850px;
   margin: 0 auto;
   padding: 20px;
 }
@@ -217,13 +217,20 @@ canvas {
   line-height: 1.8;
 }
 .hidden { display: none; }
+.section-title {
+  color: var(--accent2);
+  font-size: 1rem;
+  margin: 20px 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
 </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
     <h1>AURORA Capital</h1>
-    <p>سرمایه‌گذاری هوشمند با تحلیل روانشناسی بازار</p>
+    <p>ارزیابی جامع روانشناسی بازارهای مالی</p>
   </div>
   
   <div class="step-indicator">
@@ -237,11 +244,15 @@ canvas {
   <div class="card" id="step1">
     <h2>🧠 ارزیابی روانشناسی سرمایه‌گذاری</h2>
     <p style="color: var(--muted); margin-bottom: 20px;">
-      پاسخ‌های شما به این سؤالات، استراتژی سرمایه‌گذاری شما را تعیین می‌کند.
+      این ارزیابی بر اساس اصول behavioral finance و تحلیل روان‌شناختی بازارهای مالی طراحی شده است.
+      پاسخ‌های شما به سؤالات زیر، پروفایل روانی شما را تعیین می‌کند.
     </p>
     
+    <!-- Section 1: Risk Tolerance -->
+    <div class="section-title">۱. تحمل ریسک</div>
+    
     <div class="question">
-      <label>۱. وقتی بازار ۱۰٪ سقوط می‌کند، شما چه می‌کنید؟</label>
+      <label>۱.۱. وقتی بازار ۱۰٪ سقوط می‌کند، شما چه می‌کنید؟</label>
       <div class="options">
         <button class="option-btn" data-q="1" data-v="1">فوری می‌فروشم</button>
         <button class="option-btn" data-q="1" data-v="2">منتظر می‌مانم</button>
@@ -250,33 +261,126 @@ canvas {
     </div>
     
     <div class="question">
-      <label>۲. چند ساعت در روز به بازار توجه می‌کنید؟</label>
+      <label>۱.۲. حداکثر ضرری که می‌توانید بدون اضطراب تحمل کنید چقدر است؟</label>
       <div class="options">
-        <button class="option-btn" data-q="2" data-v="1">کمتر از ۱ ساعت</button>
-        <button class="option-btn" data-q="2" data-v="2">۱ تا ۳ ساعت</button>
-        <button class="option-btn" data-q="2" data-v="3">بیشتر از ۳ ساعت</button>
+        <button class="option-btn" data-q="2" data-v="1">۵٪</button>
+        <button class="option-btn" data-q="2" data-v="2">۱۵٪</button>
+        <button class="option-btn" data-q="2" data-v="3">۳۰٪</button>
       </div>
     </div>
     
     <div class="question">
-      <label>۳. حداکثر ضرری که می‌توانید تحمل کنید چقدر است؟</label>
+      <label>۱.۳. چند ساعت در روز به بازار توجه می‌کنید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="3" data-v="1">۵٪</button>
-        <button class="option-btn" data-q="3" data-v="2">۱۵٪</button>
-        <button class="option-btn" data-q="3" data-v="3">۳۰٪</button>
+        <button class="option-btn" data-q="3" data-v="1">کمتر از ۱ ساعت</button>
+        <button class="option-btn" data-q="3" data-v="2">۱ تا ۳ ساعت</button>
+        <button class="option-btn" data-q="3" data-v="3">بیشتر از ۳ ساعت</button>
+      </div>
+    </div>
+    
+    <!-- Section 2: Cognitive Biases -->
+    <div class="section-title">۲. سوگیری‌های شناختی</div>
+    
+    <div class="question">
+      <label>۲.۱. آیا شما به تصمیمات دیگران در بازار اعتماد دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="4" data-v="1">بله، همیشه</button>
+        <button class="option-btn" data-q="4" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="4" data-v="3">نه، تصمیماتم مستقل است</button>
       </div>
     </div>
     
     <div class="question">
-      <label>۴. هدف شما از سرمایه‌گذاری چیست؟</label>
+      <label>۲.۲. وقتی یک معامله ضررده است، چه می‌کنید؟</label>
       <div class="options">
-        <button class="option-btn" data-q="4" data-v="1">حفظ سرمایه</button>
-        <button class="option-btn" data-q="4" data-v="2">رشد متوسط</button>
-        <button class="option-btn" data-q="4" data-v="3">رشد بالا</button>
+        <button class="option-btn" data-q="5" data-v="1">فوری می‌فروشم تا ضرر بیشتر نشود</button>
+        <button class="option-btn" data-q="5" data-v="2">صبر می‌کنم تا بازگشت کند</button>
+        <button class="option-btn" data-q="5" data-v="3">بر اساس تحلیل تصمیم می‌گیرم</button>
       </div>
     </div>
     
-    <button class="btn" id="btn-assess">تعیین دسته‌بندی</button>
+    <div class="question">
+      <label>۲.۳. آیا شما به آخرین اخبار بازار بیش از حد توجه دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="6" data-v="1">بله، بسیار حساسم</button>
+        <button class="option-btn" data-q="6" data-v="2">متوسط</button>
+        <button class="option-btn" data-q="6" data-v="3">خیر، دید بلندمدت دارم</button>
+      </div>
+    </div>
+    
+    <!-- Section 3: Social Influence -->
+    <div class="section-title">۳. تأثیر اجتماعی</div>
+    
+    <div class="question">
+      <label>۳.۱. آیا تصمیمات شما تحت تأثیر شبکه‌های اجتماعی است؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="7" data-v="1">بله، بسیار</button>
+        <button class="option-btn" data-q="7" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="7" data-v="3">خیر</button>
+      </div>
+    </div>
+    
+    <div class="question">
+      <label>۳.۲. آیا شما به مشاوران مالی اعتماد دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="8" data-v="1">بله، همیشه</button>
+        <button class="option-btn" data-q="8" data-v="2">گاهی</button>
+        <button class="option-btn" data-q="8" data-v="3">خیر، خودم تصمیم می‌گیرم</button>
+      </div>
+    </div>
+    
+    <!-- Section 4: Investment Profile -->
+    <div class="section-title">۴. پروفایل سرمایه‌گذاری</div>
+    
+    <div class="question">
+      <label>۴.۱. هدف شما از سرمایه‌گذاری چیست؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="9" data-v="1">حفظ سرمایه</button>
+        <button class="option-btn" data-q="9" data-v="2">رشد متوسط</button>
+        <button class="option-btn" data-q="9" data-v="3">رشد بالا</button>
+      </div>
+    </div>
+    
+    <div class="question">
+      <label>۴.۲. چقدر تجربه در سرمایه‌گذاری دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="10" data-v="1">مبتدی</button>
+        <button class="option-btn" data-q="10" data-v="2">متوسط</button>
+        <button class="option-btn" data-q="10" data-v="3">حرفه‌ای</button>
+      </div>
+    </div>
+    
+    <div class="question">
+      <label>۴.۳. آیا شما به تحلیل تکنیکال یا بنیادی بیشتر اعتماد دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="11" data-v="1">تکنیکال</button>
+        <button class="option-btn" data-q="11" data-v="2">بنیادی</button>
+        <button class="option-btn" data-q="11" data-v="3">هر دو</button>
+      </div>
+    </div>
+    
+    <!-- Section 5: Life Stage -->
+    <div class="section-title">۵. مرحله زندگی</div>
+    
+    <div class="question">
+      <label>۵.۱. در چه مرحله‌ای از زندگی هستید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="12" data-v="1">شروع کار</button>
+        <button class="option-btn" data-q="12" data-v="2">اوج درآمد</button>
+        <button class="option-btn" data-q="12" data-v="3">نزدیک بازنشستگی</button>
+      </div>
+    </div>
+    
+    <div class="question">
+      <label>۵.۲. آیا شما مسئولیت مالی خانواده را دارید؟</label>
+      <div class="options">
+        <button class="option-btn" data-q="13" data-v="1">بله، مسئولیت کامل</button>
+        <button class="option-btn" data-q="13" data-v="2">مسئولیت متوسط</button>
+        <button class="option-btn" data-q="13" data-v="3">خیر</button>
+      </div>
+    </div>
+    
+    <button class="btn" id="btn-assess">تعیین پروفایل روانی</button>
   </div>
 
   <!-- Step 2: Capital -->
@@ -379,20 +483,43 @@ document.querySelectorAll('.option-btn').forEach(btn => {
 
 // Step 1: Assess
 document.getElementById('btn-assess').addEventListener('click', () => {
-  if (Object.keys(answers).length < 4) {
+  if (Object.keys(answers).length < 13) {
     alert('لطفاً به همه سؤالات پاسخ دهید');
     return;
   }
   
-  // Calculate risk score
+  // Calculate risk score with weighted behavioral finance dimensions
   let score = 0;
-  score += (answers[1] || 2) * 1; // Q1: 1=conservative, 3=aggressive
-  score += (answers[2] || 2) * 0.5; // Q2
-  score += (answers[3] || 2) * 1; // Q3
-  score += (answers[4] || 2) * 1; // Q4
   
-  if (score < 3) riskProfile = 'conservative';
-  else if (score < 5) riskProfile = 'moderate';
+  // Risk tolerance (40% weight)
+  score += (answers[1] || 2) * 0.4;
+  score += (answers[2] || 2) * 0.4;
+  score += (answers[3] || 2) * 0.2;
+  
+  // Cognitive biases (25% weight)
+  // Q4: Herding (1=high herding, 3=low herding)
+  score += (4 - (answers[4] || 2)) * 0.15;
+  // Q5: Loss aversion (1=high loss aversion, 3=low)
+  score += (4 - (answers[5] || 2)) * 0.15;
+  // Q6: Recency bias (1=high, 3=low)
+  score += (4 - (answers[6] || 2)) * 0.1;
+  
+  // Social influence (20% weight)
+  // Q7: Social media influence (1=high, 3=low)
+  score += (4 - (answers[7] || 2)) * 0.15;
+  // Q8: Trust in advisors (1=high trust, 3=low trust)
+  score += (4 - (answers[8] || 2)) * 0.1;
+  
+  // Investment profile (15% weight)
+  score += (answers[9] || 2) * 0.1;
+  score += (answers[10] || 2) * 0.05;
+  
+  // Life stage adjustments
+  if (answers[12] === 3) score -= 0.5; // Near retirement
+  if (answers[13] === 1) score -= 0.3; // Family responsibility
+  
+  if (score < 3.5) riskProfile = 'conservative';
+  else if (score < 5.5) riskProfile = 'moderate';
   else riskProfile = 'aggressive';
   
   // Show result badge
