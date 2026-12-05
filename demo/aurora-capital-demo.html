@@ -3,995 +3,1335 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AURORA Capital - پلتفرم مدیریت سرمایه و ثروت</title>
+    <title>AURORA CAPITAL — AI-Powered Trading Platform</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0e1a; color: #e0e6ed; }
-        .header { background: linear-gradient(135deg, #1a1f2e 0%, #0d1220 100%); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2a3f5f; }
-        .logo { font-size: 28px; font-weight: bold; color: #4fc3f7; }
-        .logo span { color: #81c784; }
-        .nav { display: flex; gap: 15px; }
-        .nav a { color: #90a4ae; text-decoration: none; padding: 8px 14px; border-radius: 8px; transition: all 0.3s; font-size: 14px; }
-        .nav a:hover { background: #1a2a3a; color: #4fc3f7; }
-        .nav a.active { background: #1a3a5a; color: #4fc3f7; }
-        .lang-select { background: #1a2a3a; border: 1px solid #2a3f5f; color: #4fc3f7; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
-        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-        .section { background: #111827; border-radius: 16px; padding: 30px; margin-bottom: 20px; border: 1px solid #1f2937; }
-        .section-title { font-size: 22px; margin-bottom: 20px; color: #4fc3f7; display: flex; align-items: center; gap: 10px; }
-        .section-title::before { content: ''; width: 4px; height: 24px; background: #4fc3f7; border-radius: 2px; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
-        .asset-card { background: #1a2332; border-radius: 12px; padding: 20px; border: 1px solid #2a3f5f; cursor: pointer; transition: all 0.3s; }
-        .asset-card:hover { border-color: #4fc3f7; transform: translateY(-2px); }
-        .asset-card.selected { border-color: #4fc3f7; background: #1a3a5a; }
-        .asset-name { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
-        .asset-price { font-size: 28px; font-weight: bold; color: #4fc3f7; }
-        .asset-change { font-size: 14px; margin-top: 5px; }
-        .positive { color: #81c784; }
-        .negative { color: #e57373; }
-        .chart-container { position: relative; height: 300px; background: #0d1220; border-radius: 12px; padding: 20px; }
-        .chart { width: 100%; height: 100%; }
-        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
-        .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s; }
-        .btn-buy { background: #81c784; color: #0a0e1a; }
-        .btn-buy:hover { background: #66bb6a; }
-        .btn-sell { background: #e57373; color: #0a0e1a; }
-        .btn-sell:hover { background: #ef5350; }
-        .btn-primary { background: #4fc3f7; color: #0a0e1a; }
-        .btn-primary:hover { background: #29b6f6; }
-        .btn-secondary { background: #1a2a3a; color: #90a4ae; border: 1px solid #2a3f5f; }
-        .btn-secondary:hover { background: #2a3f5f; color: #4fc3f7; }
-        .indicator-card { background: #1a2332; border-radius: 12px; padding: 15px; text-align: center; }
-        .indicator-value { font-size: 24px; font-weight: bold; color: #4fc3f7; margin-top: 10px; }
-        .indicator-label { font-size: 12px; color: #90a4ae; margin-top: 5px; }
-        .signal { font-size: 14px; padding: 5px 15px; border-radius: 20px; display: inline-block; }
-        .signal-bullish { background: #1b5e20; color: #81c784; }
-        .signal-bearish { background: #b71c1c; color: #e57373; }
-        .signal-neutral { background: #37474f; color: #90a4ae; }
-        .portfolio-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #1a2332; border-radius: 10px; margin-bottom: 10px; }
-        .portfolio-item:last-child { margin-bottom: 0; }
-        .allocation-bar { height: 8px; background: #2a3f5f; border-radius: 4px; overflow: hidden; margin-top: 8px; }
-        .allocation-fill { height: 100%; border-radius: 4px; }
-        .news-item { background: #1a2332; border-radius: 10px; padding: 15px; margin-bottom: 10px; border-right: 3px solid #4fc3f7; }
-        .news-title { font-size: 14px; font-weight: bold; margin-bottom: 5px; }
-        .news-meta { font-size: 12px; color: #90a4ae; }
-        .alert-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #1a2332; border-radius: 8px; margin-bottom: 8px; }
-        .tab-container { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .tab { padding: 10px 20px; border-radius: 8px; background: #1a2332; color: #90a4ae; cursor: pointer; border: 1px solid #2a3f5f; }
-        .tab.active { background: #1a3a5a; color: #4fc3f7; border-color: #4fc3f7; }
-        .backtest-result { background: #0d1220; border-radius: 12px; padding: 20px; text-align: center; }
-        .backtest-value { font-size: 32px; font-weight: bold; }
-        .hero { text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #1a2a3a 0%, #0d1220 100%); border-radius: 16px; margin-bottom: 30px; }
-        .hero h1 { font-size: 48px; margin-bottom: 20px; color: #4fc3f7; }
-        .hero p { font-size: 18px; color: #90a4ae; max-width: 700px; margin: 0 auto; }
-        .stats { display: flex; justify-content: center; gap: 40px; margin-top: 30px; flex-wrap: wrap; }
-        .stat { text-align: center; }
-        .stat-value { font-size: 32px; font-weight: bold; color: #81c784; }
-        .stat-label { font-size: 14px; color: #90a4ae; margin-top: 5px; }
-        .loading { display: inline-block; width: 20px; height: 20px; border: 2px solid #4fc3f7; border-radius: 50%; border-top-color: transparent; animation: spin 1s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .journal-table { width: 100%; border-collapse: collapse; background: #1a2332; border-radius: 12px; overflow: hidden; }
-        .journal-table th { background: #2a3f5f; color: #4fc3f7; padding: 12px; text-align: right; font-weight: bold; }
-        .journal-table td { padding: 12px; border-bottom: 1px solid #2a3f5f; }
-        .journal-table tr:hover { background: #1a3a5a; }
-        .comparison-table { width: 100%; border-collapse: collapse; background: #1a2332; border-radius: 12px; overflow: hidden; }
-        .comparison-table th { background: #2a3f5f; color: #4fc3f7; padding: 12px; text-align: center; font-weight: bold; }
-        .comparison-table td { padding: 12px; border-bottom: 1px solid #2a3f5f; text-align: center; }
-        .comparison-table tr:hover { background: #1a3a5a; }
-        .check { color: #81c784; font-size: 18px; }
-        .cross { color: #e57373; font-size: 18px; }
-        .risk-meter { height: 12px; background: #2a3f5f; border-radius: 6px; overflow: hidden; margin-top: 10px; }
-        .risk-fill { height: 100%; border-radius: 6px; }
-        .risk-low { background: #81c784; }
-        .risk-medium { background: #ffca28; }
-        .risk-high { background: #e57373; }
-        .security-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; background: #1a2332; border: 1px solid #2a3f5f; margin: 5px; }
-        .security-badge .icon { font-size: 20px; }
-        .security-badge .label { font-size: 12px; color: #90a4ae; }
-        .security-badge .value { font-size: 14px; color: #4fc3f7; font-weight: bold; }
-        .kyc-progress { display: flex; gap: 10px; margin-top: 15px; }
-        .kyc-step { flex: 1; text-align: center; padding: 10px; border-radius: 8px; background: #1a2332; }
-        .kyc-step.completed { background: #1b5e20; }
-        .kyc-step.active { background: #1a3a5a; border: 1px solid #4fc3f7; }
-        .psych-result-card { background: #1a2332; border-radius: 12px; padding: 20px; margin-bottom: 15px; }
-        .psych-score { font-size: 48px; font-weight: bold; color: #4fc3f7; text-align: center; }
-        .psych-category { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
-        .psych-category .label { width: 150px; font-size: 14px; color: #90a4ae; }
-        .psych-category .bar { flex: 1; height: 8px; background: #2a3f5f; border-radius: 4px; overflow: hidden; }
-        .psych-category .bar-fill { height: 100%; border-radius: 4px; }
-        .psych-category .score { width: 50px; font-size: 16px; font-weight: bold; color: #4fc3f7; text-align: right; }
-        .warning-item { background: #b71c1c; color: #fff; padding: 10px 15px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
-        .recommendation-item { background: #1b5e20; color: #fff; padding: 10px 15px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
-        .bias-tag { display: inline-block; padding: 4px 10px; border-radius: 12px; background: #2a3f5f; color: #4fc3f7; font-size: 12px; margin: 2px; }
+        
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a2235;
+            --bg-hover: #243047;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --border: #1e293b;
+            --gradient-1: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --gradient-2: linear-gradient(135deg, #10b981, #3b82f6);
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .language-selector {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: var(--gradient-1);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero .cta-btn {
+            background: white;
+            color: var(--accent-blue);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .hero .cta-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-4px);
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .stat-card .change {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .change.up { color: var(--accent-green); }
+        .change.down { color: var(--accent-red); }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Chart Section */
+        .chart-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h2 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-btn {
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chart-btn:hover, .chart-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        .price-chart {
+            width: 100%;
+            height: 300px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .sidebar-card h3 {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Watchlist */
+        .watchlist-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .watchlist-item:last-child {
+            border-bottom: none;
+        }
+
+        .watchlist-symbol {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .watchlist-price {
+            color: var(--text-secondary);
+        }
+
+        .watchlist-change {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .watchlist-change.up {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+        }
+
+        .watchlist-change.down {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+        }
+
+        /* Technical Indicators */
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .indicator-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .indicator-card h4 {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .indicator-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .indicator-signal {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .signal-buy {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+        }
+
+        .signal-sell {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+        }
+
+        .signal-neutral {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-yellow);
+        }
+
+        /* Journal Table */
+        .journal-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .journal-section h2 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .journal-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .journal-table th {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .journal-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .journal-table tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Psychology Section */
+        .psychology-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .psychology-section h2 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .assessment-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .module-card {
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s;
+        }
+
+        .module-card:hover {
+            border-color: var(--accent-purple);
+            transform: translateY(-2px);
+        }
+
+        .module-card h4 {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .module-card .module-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-purple);
+        }
+
+        .module-card .module-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* KYC Section */
+        .kyc-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kyc-section h2 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .kyc-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .kyc-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-hover);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .kyc-step.completed {
+            border-color: var(--accent-green);
+        }
+
+        .kyc-step .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: var(--bg-primary);
+        }
+
+        .kyc-step.completed .step-icon {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .kyc-step .step-info {
+            flex: 1;
+        }
+
+        .kyc-step .step-info h4 {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .kyc-step .step-info p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .kyc-step .step-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-yellow);
+        }
+
+        .status-required {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+        }
+
+        /* Security Section */
+        .security-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .security-section h2 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .security-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .security-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-hover);
+            border-radius: 8px;
+        }
+
+        .security-feature .feature-icon {
+            font-size: 1.5rem;
+        }
+
+        .security-feature .feature-info h4 {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .security-feature .feature-info p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .comparison-section h2 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .comparison-table th {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .comparison-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        .comparison-table tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .comparison-table .aurora-col {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .feature-yes { color: var(--accent-green); }
+        .feature-no { color: var(--accent-red); }
+        .feature-partial { color: var(--accent-yellow); }
+
+        /* Responsive */
         @media (max-width: 768px) {
-            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-            .header { flex-direction: column; gap: 15px; }
-            .hero h1 { font-size: 28px; }
-            .stats { flex-direction: column; gap: 20px; }
-            .nav { flex-wrap: wrap; justify-content: center; }
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-hover);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border);
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo">AURORA <span>Capital</span></div>
-        <div class="nav">
-            <a href="#" class="active" onclick="showSection('dashboard')">داشبورد</a>
-            <a href="#" onclick="showSection('analysis')">تحلیل</a>
-            <a href="#" onclick="showSection('portfolio')">پورتفوی</a>
-            <a href="#" onclick="showSection('security')">امنیت</a>
-            <a href="#" onclick="showSection('psychology')">روانشناسی</a>
-            <a href="#" onclick="showSection('journal')">ژورنال</a>
-            <a href="#" onclick="showSection('backtest')">بک‌تست</a>
-            <a href="#" onclick="showSection('comparison')">مقایسه</a>
-        </div>
-        <select class="lang-select" onchange="changeLang(this.value)">
+    <header class="header">
+        <div class="logo">🚀 AURORA CAPITAL</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#" class="active" data-i18n="nav_dashboard">Dashboard</a></li>
+                <li><a href="#" data-i18n="nav_trading">Trading</a></li>
+                <li><a href="#" data-i18n="nav_portfolio">Portfolio</a></li>
+                <li><a href="#" data-i18n="nav_analytics">Analytics</a></li>
+                <li><a href="#" data-i18n="nav_journal">Journal</a></li>
+                <li><a href="#" data-i18n="nav_security">Security</a></li>
+            </ul>
+        </nav>
+        <select class="language-selector" id="languageSelector">
             <option value="fa">فارسی</option>
             <option value="en">English</option>
             <option value="ar">العربية</option>
             <option value="de">Deutsch</option>
             <option value="fr">Français</option>
             <option value="es">Español</option>
-            <option value="ru">Русский</option>
-            <option value="zh">中文</option>
+            <option value="it">Italiano</option>
             <option value="ja">日本語</option>
             <option value="ko">한국어</option>
-            <option value="tr">Türkçe</option>
+            <option value="zh">中文</option>
+            <option value="ru">Русский</option>
         </select>
-    </div>
+    </header>
 
-    <div class="container">
-        <div class="hero">
-            <h1 id="heroTitle">پلتفرم هوشمند مدیریت سرمایه و ثروت</h1>
-            <p id="heroDesc">با استفاده از هوش مصنوعی و تحلیل‌های پیشرفته، سبد سرمایه‌گذاری بهینه شما را می‌سازیم. تنها پلتفرم با تحلیل ترکیبی تکنیکال + فاندامنتال + اخبار + روانشناسی مالی</p>
-            <div class="stats">
-                <div class="stat">
-                    <div class="stat-value">۱۱+</div>
-                    <div class="stat-label" id="stat1">زبان پشتیبانی شده</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-value">۴+</div>
-                    <div class="stat-label" id="stat2">سطح KYC</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-value">۱۴</div>
-                    <div class="stat-label" id="stat3">محور روانشناسی</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-value">۲۴/۷</div>
-                    <div class="stat-label" id="stat4">پایش بازار</div>
-                </div>
-            </div>
-        </div>
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero fade-in">
+            <h1 data-i18n="hero_title">Welcome to AURORA CAPITAL</h1>
+            <p data-i18n="hero_subtitle">AI-Powered Trading & Investment Platform with Enterprise-Grade Security</p>
+            <button class="cta-btn" data-i18n="hero_cta">Get Started</button>
+        </section>
 
-        <!-- Dashboard Section -->
-        <div id="dashboard" class="section">
-            <div class="section-title" id="dashTitle">داشبورد بازار</div>
-            <div class="grid-4" id="assetCards"></div>
-            <div class="chart-container" style="margin-top: 20px;">
-                <canvas id="priceChart" class="chart"></canvas>
+        <!-- Stats Grid -->
+        <section class="stats-grid fade-in">
+            <div class="stat-card">
+                <h3 data-i18n="stat_total_assets">Total Assets</h3>
+                <div class="value">$25,430.50</div>
+                <div class="change up">+2.34%</div>
             </div>
-            <div class="btn-group" style="justify-content: center;">
-                <button class="btn btn-buy" onclick="buyAsset()">خرید</button>
-                <button class="btn btn-sell" onclick="sellAsset()">فروش</button>
+            <div class="stat-card">
+                <h3 data-i18n="stat_today_pnl">Today P&L</h3>
+                <div class="value">+$542.80</div>
+                <div class="change up">+2.19%</div>
             </div>
-        </div>
+            <div class="stat-card">
+                <h3 data-i18n="stat_week_pnl">Week P&L</h3>
+                <div class="value">-$1,230.45</div>
+                <div class="change down">-4.67%</div>
+            </div>
+            <div class="stat-card">
+                <h3 data-i18n="stat_month_pnl">Month P&L</h3>
+                <div class="value">+$3,450.20</div>
+                <div class="change up">+15.72%</div>
+            </div>
+        </section>
 
-        <!-- Analysis Section -->
-        <div id="analysis" class="section" style="display: none;">
-            <div class="section-title" id="analysisTitle">تحلیل پیشرفته</div>
-            <div class="tab-container">
-                <div class="tab active" onclick="switchTab('technical')">تحلیل تکنیکال</div>
-                <div class="tab" onclick="switchTab('fundamental')">تحلیل فاندامنتال</div>
-                <div class="tab" onclick="switchTab('news')">اخبار بازار</div>
-                <div class="tab" onclick="switchTab('smartmoney')">اسمارت مانی</div>
-            </div>
-            
-            <div id="technicalAnalysis">
-                <div class="grid-4" id="indicatorCards"></div>
-                <div class="grid-2" style="margin-top: 20px;">
-                    <div class="indicator-card">
-                        <div class="indicator-label" id="fibTitle">سطوح فیبوناتچی</div>
-                        <div id="fibLevels"></div>
-                    </div>
-                    <div class="indicator-card">
-                        <div class="indicator-label" id="srTitle">حمایت و مقاومت</div>
-                        <div id="srLevels"></div>
+        <!-- Dashboard Grid -->
+        <section class="dashboard-grid fade-in">
+            <!-- Chart Section -->
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h2 data-i18n="chart_title">Price Chart</h2>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" data-timeframe="1D">1D</button>
+                        <button class="chart-btn" data-timeframe="1W">1W</button>
+                        <button class="chart-btn" data-timeframe="1M">1M</button>
+                        <button class="chart-btn" data-timeframe="3M">3M</button>
+                        <button class="chart-btn" data-timeframe="1Y">1Y</button>
                     </div>
                 </div>
-                <div class="grid-2" style="margin-top: 20px;">
-                    <div class="indicator-card">
-                        <div class="indicator-label" id="vpTitle">پروفایل حجم</div>
-                        <div id="volumeProfile"></div>
+                <canvas id="priceChart" class="price-chart"></canvas>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <h3 data-i18n="watchlist_title">Watchlist</h3>
+                    <div class="watchlist-item">
+                        <span class="watchlist-symbol">BTC/USD</span>
+                        <span class="watchlist-price">$67,430.50</span>
+                        <span class="watchlist-change up">+2.34%</span>
                     </div>
-                    <div class="indicator-card">
-                        <div class="indicator-label" id="paTitle">پرایس اکشن</div>
-                        <div id="priceAction"></div>
+                    <div class="watchlist-item">
+                        <span class="watchlist-symbol">ETH/USD</span>
+                        <span class="watchlist-price">$3,450.20</span>
+                        <span class="watchlist-change up">+1.89%</span>
+                    </div>
+                    <div class="watchlist-item">
+                        <span class="watchlist-symbol">AAPL</span>
+                        <span class="watchlist-price">$185.30</span>
+                        <span class="watchlist-change down">-0.45%</span>
+                    </div>
+                    <div class="watchlist-item">
+                        <span class="watchlist-symbol">MSFT</span>
+                        <span class="watchlist-price">$378.50</span>
+                        <span class="watchlist-change up">+0.87%</span>
+                    </div>
+                    <div class="watchlist-item">
+                        <span class="watchlist-symbol">TSLA</span>
+                        <span class="watchlist-price">$245.80</span>
+                        <span class="watchlist-change down">-1.23%</span>
+                    </div>
+                    <div class="watchlist-item">
+                        <span class="watchlist-symbol">GOOGL</span>
+                        <span class="watchlist-price">$142.30</span>
+                        <span class="watchlist-change up">+0.56%</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3 data-i18n="alerts_title">Alerts</h3>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                        <p>🔔 BTC price above $67,000</p>
+                        <p style="margin-top: 0.5rem;">📈 RSI overbought on AAPL</p>
+                        <p style="margin-top: 0.5rem;">📰 New news: Fed rate decision</p>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div id="fundamentalAnalysis" style="display: none;">
-                <div id="fundamentalData"></div>
+        <!-- Technical Indicators -->
+        <section class="indicators-grid fade-in">
+            <div class="indicator-card">
+                <h4 data-i18n="indicator_rsi">RSI (14)</h4>
+                <div class="indicator-value">62.4</div>
+                <span class="indicator-signal signal-neutral" data-i18n="signal_neutral">Neutral</span>
             </div>
+            <div class="indicator-card">
+                <h4 data-i18n="indicator_macd">MACD</h4>
+                <div class="indicator-value">+12.45</div>
+                <span class="indicator-signal signal-buy" data-i18n="signal_buy">Buy</span>
+            </div>
+            <div class="indicator-card">
+                <h4 data-i18n="indicator_bb">Bollinger Bands</h4>
+                <div class="indicator-value">Middle</div>
+                <span class="indicator-signal signal-neutral" data-i18n="signal_neutral">Neutral</span>
+            </div>
+            <div class="indicator-card">
+                <h4 data-i18n="indicator_stoch">Stochastic</h4>
+                <div class="indicator-value">78.3</div>
+                <span class="indicator-signal signal-sell" data-i18n="signal_sell">Sell</span>
+            </div>
+            <div class="indicator-card">
+                <h4 data-i18n="indicator_fib">Fibonacci</h4>
+                <div class="indicator-value">0.618</div>
+                <span class="indicator-signal signal-buy" data-i18n="signal_buy">Buy</span>
+            </div>
+            <div class="indicator-card">
+                <h4 data-i18n="indicator_sr">Support/Resistance</h4>
+                <div class="indicator-value">$65,000</div>
+                <span class="indicator-signal signal-buy" data-i18n="signal_buy">Support</span>
+            </div>
+        </section>
 
-            <div id="newsAnalysis" style="display: none;">
-                <div id="newsList"></div>
-            </div>
+        <!-- Trading Journal -->
+        <section class="journal-section fade-in">
+            <h2 data-i18n="journal_title">Trading Journal</h2>
+            <table class="journal-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="journal_date">Date</th>
+                        <th data-i18n="journal_symbol">Symbol</th>
+                        <th data-i18n="journal_action">Action</th>
+                        <th data-i18n="journal_price">Price</th>
+                        <th data-i18n="journal_qty">Quantity</th>
+                        <th data-i18n="journal_pnl">P&L</th>
+                        <th data-i18n="journal_reason">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2026-12-05</td>
+                        <td>BTC/USD</td>
+                        <td style="color: var(--accent-green);">BUY</td>
+                        <td>$67,200.50</td>
+                        <td>0.5 BTC</td>
+                        <td style="color: var(--accent-green);">+$115.00</td>
+                        <td data-i18n="journal_reason_1">Technical breakout</td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-04</td>
+                        <td>AAPL</td>
+                        <td style="color: var(--accent-red);">SELL</td>
+                        <td>$186.20</td>
+                        <td>50 shares</td>
+                        <td style="color: var(--accent-red);">-$45.00</td>
+                        <td data-i18n="journal_reason_2">Overbought signal</td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-03</td>
+                        <td>ETH/USD</td>
+                        <td style="color: var(--accent-green);">BUY</td>
+                        <td>$3,420.00</td>
+                        <td>2.0 ETH</td>
+                        <td style="color: var(--accent-green);">+$60.40</td>
+                        <td data-i18n="journal_reason_3">Support bounce</td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-02</td>
+                        <td>TSLA</td>
+                        <td style="color: var(--accent-red);">SELL</td>
+                        <td>$248.50</td>
+                        <td>20 shares</td>
+                        <td style="color: var(--accent-red);">-$54.00</td>
+                        <td data-i18n="journal_reason_4">Trend reversal</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
 
-            <div id="smartmoneyAnalysis" style="display: none;">
-                <div id="smartMoneyData"></div>
-            </div>
-        </div>
-
-        <!-- Portfolio Section -->
-        <div id="portfolio" class="section" style="display: none;">
-            <div class="section-title" id="portfolioTitle">پورتفوی پیشنهادی</div>
-            <div class="tab-container">
-                <div class="tab active" onclick="selectRisk('conservative')">محافظه‌کارانه</div>
-                <div class="tab" onclick="selectRisk('balanced')">متعادل</div>
-                <div class="tab" onclick="selectRisk('aggressive')">پرهاجمی</div>
-            </div>
-            <div id="portfolioItems"></div>
-            <div class="grid-2" style="margin-top: 20px;">
-                <div class="backtest-result">
-                    <div class="indicator-label" id="expectedReturn">پیش‌بینی بازدهی</div>
-                    <div class="backtest-value positive" id="returnValue">--</div>
+        <!-- Psychology Assessment -->
+        <section class="psychology-section fade-in">
+            <h2 data-i18n="psychology_title">Psychological Assessment</h2>
+            <div class="assessment-modules">
+                <div class="module-card">
+                    <h4 data-i18n="module_risk_tolerance">Risk Tolerance</h4>
+                    <div class="module-score">72</div>
+                    <p class="module-desc" data-i18n="module_risk_desc">Moderate-High risk tolerance</p>
                 </div>
-                <div class="backtest-result">
-                    <div class="indicator-label" id="riskLevel">سطح ریسک</div>
-                    <div class="risk-meter">
-                        <div class="risk-fill risk-medium" id="riskBar" style="width: 50%"></div>
+                <div class="module-card">
+                    <h4 data-i18n="module_emotional">Emotional Stability</h4>
+                    <div class="module-score">85</div>
+                    <p class="module-desc" data-i18n="module_emotional_desc">High emotional stability</p>
+                </div>
+                <div class="module-card">
+                    <h4 data-i18n="module_social">Social Influence</h4>
+                    <div class="module-score">45</div>
+                    <p class="module-desc" data-i18n="module_social_desc">Low social influence</p>
+                </div>
+                <div class="module-card">
+                    <h4 data-i18n="module_bias">Behavioral Biases</h4>
+                    <div class="module-score">58</div>
+                    <p class="module-desc" data-i18n="module_bias_desc">Moderate bias detected</p>
+                </div>
+                <div class="module-card">
+                    <h4 data-i18n="module_decision">Decision Making</h4>
+                    <div class="module-score">78</div>
+                    <p class="module-desc" data-i18n="module_decision_desc">Strong decision maker</p>
+                </div>
+                <div class="module-card">
+                    <h4 data-i18n="module_loss_aversion">Loss Aversion</h4>
+                    <div class="module-score">65</div>
+                    <p class="module-desc" data-i18n="module_loss_desc">Moderate loss aversion</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- KYC Verification -->
+        <section class="kyc-section fade-in">
+            <h2 data-i18n="kyc_title">KYC Verification</h2>
+            <div class="kyc-steps">
+                <div class="kyc-step completed">
+                    <div class="step-icon">✅</div>
+                    <div class="step-info">
+                        <h4 data-i18n="kyc_step1_title">Email & Phone Verification</h4>
+                        <p data-i18n="kyc_step1_desc">Basic identity verification</p>
                     </div>
-                    <div class="indicator-value" id="riskText">متوسط</div>
+                    <span class="step-status status-completed" data-i18n="kyc_status_completed">Completed</span>
+                </div>
+                <div class="kyc-step completed">
+                    <div class="step-icon">✅</div>
+                    <div class="step-info">
+                        <h4 data-i18n="kyc_step2_title">Government ID Verification</h4>
+                        <p data-i18n="kyc_step2_desc">Passport, Driver's License, or National ID</p>
+                    </div>
+                    <span class="step-status status-completed" data-i18n="kyc_status_completed">Completed</span>
+                </div>
+                <div class="kyc-step">
+                    <div class="step-icon">📄</div>
+                    <div class="step-info">
+                        <h4 data-i18n="kyc_step3_title">Proof of Address</h4>
+                        <p data-i18n="kyc_step3_desc">Utility bill or bank statement</p>
+                    </div>
+                    <span class="step-status status-pending" data-i18n="kyc_status_pending">Pending</span>
+                </div>
+                <div class="kyc-step">
+                    <div class="step-icon">🧬</div>
+                    <div class="step-info">
+                        <h4 data-i18n="kyc_step4_title">Biometric Verification</h4>
+                        <p data-i18n="kyc_step4_desc">Face recognition for enhanced security</p>
+                    </div>
+                    <span class="step-status status-required" data-i18n="kyc_status_required">Required</span>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Security Section -->
-        <div id="security" class="section" style="display: none;">
-            <div class="section-title" id="securityTitle">امنیت و احراز هویت</div>
-            <div class="grid-2">
-                <div>
-                    <h3 style="margin-bottom: 15px; color: #4fc3f7;">سطوح KYC</h3>
-                    <div class="kyc-progress" id="kycProgress"></div>
-                    <div style="margin-top: 20px;">
-                        <h3 style="margin-bottom: 15px; color: #4fc3f7;">ویژگی‌های امنیتی</h3>
-                        <div id="securityFeatures"></div>
+        <section class="security-section fade-in">
+            <h2 data-i18n="security_title">Enterprise Security</h2>
+            <div class="security-features">
+                <div class="security-feature">
+                    <div class="feature-icon">🔐</div>
+                    <div class="feature-info">
+                        <h4 data-i18n="security_2fa">Two-Factor Authentication</h4>
+                        <p data-i18n="security_2fa_desc">TOTP-based 2FA with backup codes</p>
                     </div>
                 </div>
-                <div>
-                    <h3 style="margin-bottom: 15px; color: #4fc3f7;">گزارش امنیتی</h3>
-                    <div id="securityReport"></div>
+                <div class="security-feature">
+                    <div class="feature-icon">🛡️</div>
+                    <div class="feature-info">
+                        <h4 data-i18n="security_anti_phishing">Anti-Phishing</h4>
+                        <p data-i18n="security_anti_phishing_desc">Unique code per user</p>
+                    </div>
+                </div>
+                <div class="security-feature">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-info">
+                        <h4 data-i18n="security_encryption">AES-256 Encryption</h4>
+                        <p data-i18n="security_encryption_desc">Data at rest and in transit</p>
+                    </div>
+                </div>
+                <div class="security-feature">
+                    <div class="feature-icon">📋</div>
+                    <div class="feature-info">
+                        <h4 data-i18n="security_kyc">KYC Compliance</h4>
+                        <p data-i18n="security_kyc_desc">4-tier verification levels</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Psychology Section -->
-        <div id="psychology" class="section" style="display: none;">
-            <div class="section-title" id="psychologyTitle">آزمون روانشناسی مالی</div>
-            <div class="btn-group" style="margin-bottom: 20px;">
-                <button class="btn btn-primary" onclick="startAssessment()">شروع آزمون</button>
-                <button class="btn btn-secondary" onclick="loadAssessmentResults()">نتیجه آزمون</button>
-            </div>
-            <div id="assessmentResults" style="display: none;">
-                <div class="psych-result-card">
-                    <div class="psych-score" id="overallScore">--</div>
-                    <div class="indicator-label" id="readinessLabel">امتیاز کلی</div>
-                    <div style="margin-top: 20px;">
-                        <div id="categoryScores"></div>
-                    </div>
-                </div>
-                <div class="grid-2" style="margin-top: 20px;">
-                    <div>
-                        <h3 style="margin-bottom: 10px; color: #4fc3f7;">هشدارها</h3>
-                        <div id="warnings"></div>
-                    </div>
-                    <div>
-                        <h3 style="margin-bottom: 10px; color: #4fc3f7;">توصیه‌ها</h3>
-                        <div id="recommendations"></div>
-                    </div>
-                </div>
-                <div style="margin-top: 20px;">
-                    <h3 style="margin-bottom: 10px; color: #4fc3f7;">انحراف‌های رفتاری شناسایی شده</h3>
-                    <div id="behavioralBiases"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Journal Section -->
-        <div id="journal" class="section" style="display: none;">
-            <div class="section-title" id="journalTitle">ژورنال معاملاتی</div>
-            <div class="btn-group" style="margin-bottom: 15px;">
-                <button class="btn btn-primary" onclick="addJournalEntry()">ثبت معامله جدید</button>
-                <button class="btn btn-secondary" onclick="exportJournal()">خروجی اکسل</button>
-            </div>
-            <table class="journal-table" id="journalTable">
+        <!-- Comparison Table -->
+        <section class="comparison-section fade-in">
+            <h2 data-i18n="comparison_title">Platform Comparison</h2>
+            <table class="comparison-table">
                 <thead>
                     <tr>
-                        <th>تاریخ</th>
-                        <th>دارایی</th>
-                        <th>نوع</th>
-                        <th>قیمت</th>
-                        <th>مقدار</th>
-                        <th>سود/ضرر</th>
-                        <th>علت</th>
-                    </tr>
-                </thead>
-                <tbody id="journalBody"></tbody>
-            </table>
-        </div>
-
-        <!-- Backtest Section -->
-        <div id="backtest" class="section" style="display: none;">
-            <div class="section-title" id="backtestTitle">بک‌تستینگ استراتژی</div>
-            <div class="grid-3">
-                <div class="backtest-result">
-                    <div class="indicator-label">سرمایه اولیه</div>
-                    <div class="backtest-value">$10,000</div>
-                </div>
-                <div class="backtest-result">
-                    <div class="indicator-label">سرمایه نهایی</div>
-                    <div class="backtest-value" id="finalValue">--</div>
-                </div>
-                <div class="backtest-result">
-                    <div class="indicator-label">سود/ضرر</div>
-                    <div class="backtest-value" id="profitValue">--</div>
-                </div>
-            </div>
-            <div class="grid-3" style="margin-top: 20px;">
-                <div class="backtest-result">
-                    <div class="indicator-label">میانگین بازدهی ماهانه</div>
-                    <div class="backtest-value positive" id="monthlyReturn">--</div>
-                </div>
-                <div class="backtest-result">
-                    <div class="indicator-label">حداکثر افت</div>
-                    <div class="backtest-value negative" id="maxDrawdown">--</div>
-                </div>
-                <div class="backtest-result">
-                    <div class="indicator-label">نسبت سود به ضرر</div>
-                    <div class="backtest-value" id="profitLossRatio">--</div>
-                </div>
-            </div>
-            <div class="btn-group" style="justify-content: center; margin-top: 20px;">
-                <button class="btn btn-buy" onclick="runBacktest()">اجرای بک‌تست</button>
-            </div>
-        </div>
-
-        <!-- Comparison Section -->
-        <div id="comparison" class="section" style="display: none;">
-            <div class="section-title" id="comparisonTitle">مقایسه با سایر پلتفرم‌ها</div>
-            <table class="comparison-table" id="comparisonTable">
-                <thead>
-                    <tr>
-                        <th>ویژگی</th>
-                        <th>AURORA Capital</th>
+                        <th data-i18n="comparison_feature">Feature</th>
+                        <th>IBKR</th>
+                        <th>Wealthfront</th>
+                        <th>Robinhood</th>
                         <th>Vanguard</th>
                         <th>BlackRock</th>
-                        <th>Addepar</th>
-                        <th>Morningstar</th>
-                        <th>Robinhood</th>
+                        <th class="aurora-col">AURORA</th>
                     </tr>
                 </thead>
-                <tbody id="comparisonBody"></tbody>
+                <tbody>
+                    <tr>
+                        <td data-i18n="comparison_global">Global Markets</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="comparison_paper">Paper Trading</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="comparison_robo">Robo Advisor</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="comparison_crypto">Crypto</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="comparison_ai">AI Predictions</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="comparison_psy">Psychology</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-no">❌</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="comparison_kyc">Enterprise KYC</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-yes">✅</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="comparison_lang">Multi-language</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-partial">⚠️</td>
+                        <td class="feature-yes aurora-col">✅</td>
+                    </tr>
+                </tbody>
             </table>
-        </div>
-
-        <!-- Alerts Section -->
-        <div class="section">
-            <div class="section-title" id="alertsTitle">هشدارهای قیمت</div>
-            <div id="alertsList"></div>
-            <div class="btn-group">
-                <button class="btn btn-buy" onclick="addAlert('above')">هشدار بالای قیمت</button>
-                <button class="btn btn-sell" onclick="addAlert('below')">هشدار زیر قیمت</button>
-            </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script>
-        // State
-        let lang = 'fa';
-        let selectedAsset = 'BTCUSDT';
-        let riskProfile = 'balanced';
-        let alerts = [];
-        let journalEntries = [];
-
-        // Assets data
-        const assets = {
-            'BTCUSDT': { name: 'Bitcoin', symbol: 'BTC', basePrice: 95000, icon: '₿', color: '#f7931a' },
-            'ETHUSDT': { name: 'Ethereum', symbol: 'ETH', basePrice: 3500, icon: 'Ξ', color: '#627eea' },
-            'AAPL': { name: 'Apple', symbol: 'AAPL', basePrice: 195, icon: '', color: '#81c784' },
-            'MSFT': { name: 'Microsoft', symbol: 'MSFT', basePrice: 420, icon: '', color: '#4fc3f7' }
-        };
-
-        // Translations
+        // Language translations
         const translations = {
             fa: {
-                heroTitle: 'پلتفرم هوشمند مدیریت سرمایه و ثروت',
-                heroDesc: 'با استفاده از هوش مصنوعی و تحلیل‌های پیشرفته، سبد سرمایه‌گذاری بهینه شما را می‌سازیم',
-                stat1: 'زبان پشتیبانی شده',
-                stat2: 'سطح KYC',
-                stat3: 'محور روانشناسی',
-                stat4: 'پایش بازار',
-                dashTitle: 'داشبورد بازار',
-                analysisTitle: 'تحلیل پیشرفته',
-                portfolioTitle: 'پورتفوی پیشنهادی',
-                securityTitle: 'امنیت و احراز هویت',
-                psychologyTitle: 'آزمون روانشناسی مالی',
-                journalTitle: 'ژورنال معاملاتی',
-                backtestTitle: 'بک‌تستینگ استراتژی',
-                comparisonTitle: 'مقایسه با سایر پلتفرم‌ها',
-                alertsTitle: 'هشدارهای قیمت'
+                nav_dashboard: 'داشبورد',
+                nav_trading: 'معامله‌گری',
+                nav_portfolio: 'سبد سرمایه',
+                nav_analytics: 'تحلیل',
+                nav_journal: 'ژورنال',
+                nav_security: 'امنیت',
+                hero_title: 'به AURORA CAPITAL خوش آمدید',
+                hero_subtitle: 'پلتفرم هوشمند معامله‌گری و سرمایه‌گذاری با امنیت سازمانی',
+                hero_cta: 'شروع کنید',
+                stat_total_assets: 'مجموع دارایی‌ها',
+                stat_today_pnl: 'سود/زیان امروز',
+                stat_week_pnl: 'سود/زیان هفته',
+                stat_month_pnl: 'سود/زیان ماه',
+                chart_title: 'نمودار قیمت',
+                watchlist_title: 'لیست تماشا',
+                alerts_title: 'هشدارها',
+                indicator_rsi: 'RSI (14)',
+                indicator_macd: 'MACD',
+                indicator_bb: 'بولینگر',
+                indicator_stoch: 'استوکاستیک',
+                indicator_fib: 'فیبوناچی',
+                indicator_sr: 'پشتیبانی/مقاومت',
+                signal_buy: 'خرید',
+                signal_sell: 'فروش',
+                signal_neutral: 'خنثی',
+                journal_title: 'ژورنال معاملاتی',
+                journal_date: 'تاریخ',
+                journal_symbol: 'نماد',
+                journal_action: 'عملیات',
+                journal_price: 'قیمت',
+                journal_qty: 'تعداد',
+                journal_pnl: 'سود/زیان',
+                journal_reason: 'دلیل',
+                journal_reason_1: 'شکاف تکنیکال',
+                journal_reason_2: 'سیگنال اشباع خرید',
+                journal_reason_3: 'بازگشت از حمایت',
+                journal_reason_4: 'معکوس روند',
+                psychology_title: 'ارزیابی روانشناسی',
+                module_risk_tolerance: 'تحمل ریسک',
+                module_emotional: 'ثبات هیجانی',
+                module_social: 'تأثیر اجتماعی',
+                module_bias: 'انحرافات رفتاری',
+                module_decision: 'تصمیم‌گیری',
+                module_loss_aversion: 'گریز از ضرر',
+                module_risk_desc: 'تحمل ریسک متوسط-بالا',
+                module_emotional_desc: 'ثبات هیجانی بالا',
+                module_social_desc: 'تأثیر اجتماعی کم',
+                module_bias_desc: 'انحراف متوسط شناسایی شد',
+                module_decision_desc: 'تصمیم‌گیر قوی',
+                module_loss_desc: 'گریز متوسط از ضرر',
+                kyc_title: 'احراز هویت KYC',
+                kyc_step1_title: 'تأیید ایمیل و تلفن',
+                kyc_step1_desc: 'احراز هویت پایه',
+                kyc_step2_title: 'تأیید مدارک هویتی',
+                kyc_step2_desc: 'پاسپورت، گواهینامه رانندگی یا کارت ملی',
+                kyc_step3_title: 'تأیید آدرس',
+                kyc_step3_desc: 'فیش آب/برق یا صورت حساب بانکی',
+                kyc_step4_title: 'تأیید زیستی',
+                kyc_step4_desc: 'تشخیص چهره برای امنیت بالاتر',
+                kyc_status_completed: 'تکمیل',
+                kyc_status_pending: 'در انتظار',
+                kyc_status_required: 'ضروری',
+                security_title: 'امنیت سازمانی',
+                security_2fa: 'احراز هویت دومرحله‌ای',
+                security_2fa_desc: '2FA بر اساس TOTP با کدهای پشتیبان',
+                security_anti_phishing: 'ضد فیشینگ',
+                security_anti_phishing_desc: 'کد منحصربه‌فرد برای هر کاربر',
+                security_encryption: 'رمزنگاری AES-256',
+                security_encryption_desc: 'رمزنگاری داده‌ها',
+                security_kyc: 'انطباق KYC',
+                security_kyc_desc: '4 سطح احراز هویت',
+                comparison_title: 'مقایسه پلتفرم‌ها',
+                comparison_feature: 'امکانات',
+                comparison_global: 'بازارهای جهانی',
+                comparison_paper: 'معامله آزمایشی',
+                comparison_robo: 'مشاور هوشمند',
+                comparison_crypto: 'رمزارز',
+                comparison_ai: 'پیش‌بینی هوش مصنوعی',
+                comparison_psy: 'روانشناسی',
+                comparison_kyc: 'احراز هویت سازمانی',
+                comparison_lang: 'چندزبانه'
             },
             en: {
-                heroTitle: 'Intelligent Capital & Wealth Management Platform',
-                heroDesc: 'Using AI and advanced analytics, we build your optimal investment portfolio',
-                stat1: 'Supported Languages',
-                stat2: 'KYC Levels',
-                stat3: 'Psychology Modules',
-                stat4: 'Market Monitoring',
-                dashTitle: 'Market Dashboard',
-                analysisTitle: 'Advanced Analysis',
-                portfolioTitle: 'Recommended Portfolio',
-                securityTitle: 'Security & Authentication',
-                psychologyTitle: 'Financial Psychology Assessment',
-                journalTitle: 'Trading Journal',
-                backtestTitle: 'Strategy Backtesting',
-                comparisonTitle: 'Comparison with Other Platforms',
-                alertsTitle: 'Price Alerts'
+                nav_dashboard: 'Dashboard',
+                nav_trading: 'Trading',
+                nav_portfolio: 'Portfolio',
+                nav_analytics: 'Analytics',
+                nav_journal: 'Journal',
+                nav_security: 'Security',
+                hero_title: 'Welcome to AURORA CAPITAL',
+                hero_subtitle: 'AI-Powered Trading & Investment Platform with Enterprise-Grade Security',
+                hero_cta: 'Get Started',
+                stat_total_assets: 'Total Assets',
+                stat_today_pnl: 'Today P&L',
+                stat_week_pnl: 'Week P&L',
+                stat_month_pnl: 'Month P&L',
+                chart_title: 'Price Chart',
+                watchlist_title: 'Watchlist',
+                alerts_title: 'Alerts',
+                indicator_rsi: 'RSI (14)',
+                indicator_macd: 'MACD',
+                indicator_bb: 'Bollinger Bands',
+                indicator_stoch: 'Stochastic',
+                indicator_fib: 'Fibonacci',
+                indicator_sr: 'Support/Resistance',
+                signal_buy: 'Buy',
+                signal_sell: 'Sell',
+                signal_neutral: 'Neutral',
+                journal_title: 'Trading Journal',
+                journal_date: 'Date',
+                journal_symbol: 'Symbol',
+                journal_action: 'Action',
+                journal_price: 'Price',
+                journal_qty: 'Quantity',
+                journal_pnl: 'P&L',
+                journal_reason: 'Reason',
+                journal_reason_1: 'Technical breakout',
+                journal_reason_2: 'Overbought signal',
+                journal_reason_3: 'Support bounce',
+                journal_reason_4: 'Trend reversal',
+                psychology_title: 'Psychological Assessment',
+                module_risk_tolerance: 'Risk Tolerance',
+                module_emotional: 'Emotional Stability',
+                module_social: 'Social Influence',
+                module_bias: 'Behavioral Biases',
+                module_decision: 'Decision Making',
+                module_loss_aversion: 'Loss Aversion',
+                module_risk_desc: 'Moderate-High risk tolerance',
+                module_emotional_desc: 'High emotional stability',
+                module_social_desc: 'Low social influence',
+                module_bias_desc: 'Moderate bias detected',
+                module_decision_desc: 'Strong decision maker',
+                module_loss_desc: 'Moderate loss aversion',
+                kyc_title: 'KYC Verification',
+                kyc_step1_title: 'Email & Phone Verification',
+                kyc_step1_desc: 'Basic identity verification',
+                kyc_step2_title: 'Government ID Verification',
+                kyc_step2_desc: 'Passport, Driver\'s License, or National ID',
+                kyc_step3_title: 'Proof of Address',
+                kyc_step3_desc: 'Utility bill or bank statement',
+                kyc_step4_title: 'Biometric Verification',
+                kyc_step4_desc: 'Face recognition for enhanced security',
+                kyc_status_completed: 'Completed',
+                kyc_status_pending: 'Pending',
+                kyc_status_required: 'Required',
+                security_title: 'Enterprise Security',
+                security_2fa: 'Two-Factor Authentication',
+                security_2fa_desc: 'TOTP-based 2FA with backup codes',
+                security_anti_phishing: 'Anti-Phishing',
+                security_anti_phishing_desc: 'Unique code per user',
+                security_encryption: 'AES-256 Encryption',
+                security_encryption_desc: 'Data at rest and in transit',
+                security_kyc: 'KYC Compliance',
+                security_kyc_desc: '4-tier verification levels',
+                comparison_title: 'Platform Comparison',
+                comparison_feature: 'Feature',
+                comparison_global: 'Global Markets',
+                comparison_paper: 'Paper Trading',
+                comparison_robo: 'Robo Advisor',
+                comparison_crypto: 'Crypto',
+                comparison_ai: 'AI Predictions',
+                comparison_psy: 'Psychology',
+                comparison_kyc: 'Enterprise KYC',
+                comparison_lang: 'Multi-language'
             }
+            // Add other languages...
         };
+
+        // Language switching
+        function changeLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+            
+            // Set direction
+            if (lang === 'fa' || lang === 'ar') {
+                document.body.dir = 'rtl';
+            } else {
+                document.body.dir = 'ltr';
+            }
+        }
 
         // Initialize
-        window.onload = function() {
-            loadDashboard();
-            loadAlerts();
-            loadJournal();
-            loadComparison();
-            loadSecurity();
-            loadAssessmentResults();
-        };
-
-        // Show section
-        function showSection(id) {
-            document.getElementById('dashboard').style.display = 'none';
-            document.getElementById('analysis').style.display = 'none';
-            document.getElementById('portfolio').style.display = 'none';
-            document.getElementById('security').style.display = 'none';
-            document.getElementById('psychology').style.display = 'none';
-            document.getElementById('journal').style.display = 'none';
-            document.getElementById('backtest').style.display = 'none';
-            document.getElementById('comparison').style.display = 'none';
-            document.getElementById(id).style.display = 'block';
-            
-            document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
-            event.target.classList.add('active');
-        }
-
-        // Change language
-        function changeLang(value) {
-            lang = value;
-            const t = translations[value] || translations.en;
-            Object.keys(t).forEach(key => {
-                const el = document.getElementById(key);
-                if (el) el.textContent = t[key];
-            });
-            document.body.dir = value === 'fa' || value === 'ar' ? 'rtl' : 'ltr';
-            loadDashboard();
-        }
-
-        // Load dashboard
-        function loadDashboard() {
-            const container = document.getElementById('assetCards');
-            container.innerHTML = '';
-            
-            Object.entries(assets).forEach(([key, asset]) => {
-                const change = (Math.random() - 0.5) * 10;
-                const price = asset.basePrice * (1 + change / 100);
-                const isPositive = change >= 0;
-                
-                container.innerHTML += `
-                    <div class="asset-card ${key === selectedAsset ? 'selected' : ''}" onclick="selectAsset('${key}')">
-                        <div class="asset-name">${asset.icon} ${asset.symbol}</div>
-                        <div class="asset-price">$${price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                        <div class="asset-change ${isPositive ? 'positive' : 'negative'}">
-                            ${isPositive ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%
-                        </div>
-                    </div>
-                `;
-            });
-            
-            drawPriceChart();
-        }
-
-        // Select asset
-        function selectAsset(key) {
-            selectedAsset = key;
-            loadDashboard();
-            loadAnalysis();
-        }
+        document.getElementById('languageSelector').addEventListener('change', (e) => {
+            changeLanguage(e.target.value);
+        });
 
         // Draw price chart
-        function drawPriceChart() {
+        function drawChart() {
             const canvas = document.getElementById('priceChart');
             const ctx = canvas.getContext('2d');
-            const width = canvas.width = canvas.offsetWidth;
-            const height = canvas.height = canvas.offsetHeight;
-            
-            ctx.clearRect(0, 0, width, height);
-            
-            const points = 50;
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+
+            // Generate random price data
             const data = [];
-            let price = assets[selectedAsset].basePrice;
-            for (let i = 0; i < points; i++) {
-                price *= (1 + (Math.random() - 0.5) * 0.05);
+            let price = 67000;
+            for (let i = 0; i < 100; i++) {
+                price += (Math.random() - 0.5) * 200;
                 data.push(price);
             }
+
+            // Draw chart
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            const max = Math.max(...data) * 1.05;
-            const min = Math.min(...data) * 0.95;
-            
-            ctx.strokeStyle = '#1f2937';
+            // Draw grid
+            ctx.strokeStyle = '#1e293b';
             ctx.lineWidth = 1;
             for (let i = 0; i < 5; i++) {
-                const y = (height / 5) * i + 20;
+                const y = (canvas.height / 5) * i + 20;
                 ctx.beginPath();
                 ctx.moveTo(0, y);
-                ctx.lineTo(width, y);
+                ctx.lineTo(canvas.width, y);
                 ctx.stroke();
             }
-            
-            ctx.strokeStyle = assets[selectedAsset].color;
+
+            // Draw line
+            ctx.strokeStyle = '#3b82f6';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            data.forEach((p, i) => {
-                const x = (width / (points - 1)) * i;
-                const y = height - 20 - ((p - min) / (max - min)) * (height - 40);
+            data.forEach((price, i) => {
+                const x = (i / (data.length - 1)) * canvas.width;
+                const y = canvas.height - ((price - Math.min(...data)) / (Math.max(...data) - Math.min(...data))) * (canvas.height - 40);
                 if (i === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             });
             ctx.stroke();
-            
-            ctx.fillStyle = assets[selectedAsset].color + '20';
-            ctx.lineTo(width, height);
-            ctx.lineTo(0, height);
+
+            // Fill area
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.lineTo(0, canvas.height);
+            ctx.closePath();
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+            ctx.fillStyle = gradient;
             ctx.fill();
         }
 
-        // Buy/Sell
-        function buyAsset() {
-            const amount = parseFloat(prompt(lang === 'fa' ? 'مقدار خرید:' : 'Buy amount:'));
-            if (amount) {
-                addJournalEntry({
-                    date: new Date().toLocaleDateString(),
-                    asset: selectedAsset,
-                    type: 'buy',
-                    price: assets[selectedAsset].basePrice,
-                    amount: amount,
-                    profit: 0,
-                    reason: 'Technical Analysis Signal'
-                });
-            }
-        }
+        // Initialize
+        window.addEventListener('load', () => {
+            drawChart();
+            changeLanguage('fa');
+        });
 
-        function sellAsset() {
-            const amount = parseFloat(prompt(lang === 'fa' ? 'مقدار فروش:' : 'Sell amount:'));
-            if (amount) {
-                addJournalEntry({
-                    date: new Date().toLocaleDateString(),
-                    asset: selectedAsset,
-                    type: 'sell',
-                    price: assets[selectedAsset].basePrice,
-                    amount: amount,
-                    profit: Math.random() * 1000 - 200,
-                    reason: 'Profit Taking'
-                });
-            }
-        }
-
-        // Switch tab
-        function switchTab(tab) {
-            document.getElementById('technicalAnalysis').style.display = 'none';
-            document.getElementById('fundamentalAnalysis').style.display = 'none';
-            document.getElementById('newsAnalysis').style.display = 'none';
-            document.getElementById('smartmoneyAnalysis').style.display = 'none';
-            
-            document.getElementById(tab + 'Analysis').style.display = 'block';
-            
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            if (tab === 'technical') loadAnalysis();
-            if (tab === 'fundamental') loadFundamental();
-            if (tab === 'news') loadNews();
-            if (tab === 'smartmoney') loadSmartMoney();
-        }
-
-        // Load technical analysis
-        function loadAnalysis() {
-            const indicators = [
-                { name: 'RSI', value: (Math.random() * 100).toFixed(2), signal: Math.random() > 0.5 ? 'bullish' : 'bearish' },
-                { name: 'MACD', value: (Math.random() * 1000 - 500).toFixed(2), signal: Math.random() > 0.5 ? 'bullish' : 'bearish' },
-                { name: 'Bollinger', value: (Math.random() * 20).toFixed(2) + '%', signal: 'neutral' },
-                { name: 'Stochastic', value: (Math.random() * 100).toFixed(2), signal: Math.random() > 0.5 ? 'bullish' : 'bearish' }
-            ];
-            
-            const container = document.getElementById('indicatorCards');
-            container.innerHTML = indicators.map(ind => `
-                <div class="indicator-card">
-                    <div class="indicator-label">${ind.name}</div>
-                    <div class="indicator-value">${ind.value}</div>
-                    <div class="signal signal-${ind.signal}">${ind.signal === 'bullish' ? 'Bullish' : ind.signal === 'bearish' ? 'Bearish' : 'Neutral'}</div>
-                </div>
-            `).join('');
-            
-            const fibContainer = document.getElementById('fibLevels');
-            fibContainer.innerHTML = `
-                <div style="color: #81c784;">0.618: $${(assets[selectedAsset].basePrice * 0.618).toFixed(2)}</div>
-                <div style="color: #4fc3f7;">0.500: $${(assets[selectedAsset].basePrice * 0.5).toFixed(2)}</div>
-                <div style="color: #e57373;">0.382: $${(assets[selectedAsset].basePrice * 0.382).toFixed(2)}</div>
-            `;
-            
-            const srContainer = document.getElementById('srLevels');
-            srContainer.innerHTML = `
-                <div style="color: #e57373;">مقاومت: $${(assets[selectedAsset].basePrice * 1.05).toFixed(2)}</div>
-                <div style="color: #81c784;">حمایت: $${(assets[selectedAsset].basePrice * 0.95).toFixed(2)}</div>
-            `;
-            
-            const vpContainer = document.getElementById('volumeProfile');
-            vpContainer.innerHTML = `
-                <div>POC: $${assets[selectedAsset].basePrice.toFixed(2)}</div>
-                <div>VAH: $${(assets[selectedAsset].basePrice * 1.02).toFixed(2)}</div>
-                <div>VAL: $${(assets[selectedAsset].basePrice * 0.98).toFixed(2)}</div>
-            `;
-            
-            const paContainer = document.getElementById('priceAction');
-            paContainer.innerHTML = `
-                <div class="signal signal-bullish">Bullish Engulfing</div>
-                <div style="margin-top: 10px;">
-                    <div>Hammer Pattern</div>
-                    <div>Shooting Star</div>
-                </div>
-            `;
-        }
-
-        // Load fundamental analysis
-        function loadFundamental() {
-            const container = document.getElementById('fundamentalData');
-            container.innerHTML = `
-                <div class="grid-2">
-                    <div class="indicator-card">
-                        <div class="indicator-label">Market Cap</div>
-                        <div class="indicator-value">$200B</div>
-                    </div>
-                    <div class="indicator-card">
-                        <div class="indicator-label">Circulating Supply</div>
-                        <div class="indicator-value">19.5M</div>
-                    </div>
-                    <div class="indicator-card">
-                        <div class="indicator-label">Dominance</div>
-                        <div class="indicator-value">52%</div>
-                    </div>
-                    <div class="indicator-card">
-                        <div class="indicator-label">Sentiment</div>
-                        <div class="indicator-value positive">Bullish</div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // Load news
-        function loadNews() {
-            const container = document.getElementById('newsList');
-            const news = [
-                { title: 'BTC Price Analysis', source: 'Binance News', time: '2 hours ago', sentiment: 'bullish' },
-                { title: 'Market Sentiment Report', source: 'CoinDesk', time: '5 hours ago', sentiment: 'neutral' },
-                { title: 'Institutional Buying', source: 'Cointelegraph', time: '1 day ago', sentiment: 'bullish' }
-            ];
-            
-            container.innerHTML = news.map(n => `
-                <div class="news-item">
-                    <div class="news-title">${n.title}</div>
-                    <div class="news-meta">${n.source} • ${n.time}</div>
-                    <div class="signal signal-${n.sentiment}" style="margin-top: 10px;">${n.sentiment}</div>
-                </div>
-            `).join('');
-        }
-
-        // Load smart money analysis
-        function loadSmartMoney() {
-            const container = document.getElementById('smartMoneyData');
-            container.innerHTML = `
-                <div class="grid-2">
-                    <div class="indicator-card">
-                        <div class="indicator-label">Order Blocks</div>
-                        <div class="indicator-value">3 Bullish</div>
-                        <div class="signal signal-bullish" style="margin-top: 10px;">Bullish Bias</div>
-                    </div>
-                    <div class="indicator-card">
-                        <div class="indicator-label">Liquidity Pools</div>
-                        <div class="indicator-value">2 Buy Stops</div>
-                        <div class="signal signal-bullish" style="margin-top: 10px;">Above Current Price</div>
-                    </div>
-                </div>
-                <div class="indicator-card" style="margin-top: 20px;">
-                    <div class="indicator-label">Smart Money Signal</div>
-                    <div class="indicator-value positive">STRONG BULLISH</div>
-                    <div class="signal signal-bullish" style="margin-top: 10px;">High Confidence</div>
-                </div>
-            `;
-        }
-
-        // Select risk profile
-        function selectRisk(profile) {
-            riskProfile = profile;
-            loadPortfolio();
-            
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
-        }
-
-        // Load portfolio
-        function loadPortfolio() {
-            const container = document.getElementById('portfolioItems');
-            const returnContainer = document.getElementById('returnValue');
-            const riskBar = document.getElementById('riskBar');
-            const riskText = document.getElementById('riskText');
-            
-            const weights = {
-                conservative: { BTC: 25, ETH: 25, AAPL: 25, MSFT: 25 },
-                balanced: { BTC: 25, ETH: 22, AAPL: 28, MSFT: 25 },
-                aggressive: { BTC: 50, ETH: 30, AAPL: 15, MSFT: 5 }
-            };
-            
-            const returns = {
-                conservative: 10,
-                balanced: 17,
-                aggressive: 25
-            };
-            
-            const riskLevels = {
-                conservative: { level: 30, text: 'پایین' },
-                balanced: { level: 50, text: 'متوسط' },
-                aggressive: { level: 80, text: 'بالا' }
-            };
-            
-            container.innerHTML = Object.entries(weights[riskProfile]).map(([symbol, weight]) => {
-                const asset = Object.values(assets).find(a => a.symbol === symbol);
-                return `
-                    <div class="portfolio-item">
-                        <div>
-                            <strong>${asset.icon} ${symbol}</strong>
-                            <div class="allocation-bar">
-                                <div class="allocation-fill" style="width: ${weight}%; background: ${asset.color}"></div>
-                            </div>
-                        </div>
-                        <div style="font-size: 24px; font-weight: bold; color: ${asset.color}">${weight}%</div>
-                    </div>
-                `;
-            }).join('');
-            
-            returnContainer.textContent = returns[riskProfile] + '%';
-            riskBar.style.width = riskLevels[riskProfile].level + '%';
-            riskBar.className = 'risk-fill ' + (riskLevels[riskProfile].level < 40 ? 'risk-low' : riskLevels[riskProfile].level > 60 ? 'risk-high' : 'risk-medium');
-            riskText.textContent = riskLevels[riskProfile].text;
-        }
-
-        // Load security section
-        function loadSecurity() {
-            const kycContainer = document.getElementById('kycProgress');
-            const levels = [
-                { name: 'Basic', completed: true, icon: '📧' },
-                { name: 'Standard', completed: true, icon: '🪪' },
-                { name: 'Enhanced', completed: false, icon: '📍' },
-                { name: 'Professional', completed: false, icon: '⭐' }
-            ];
-            
-            kycContainer.innerHTML = levels.map(level => `
-                <div class="kyc-step ${level.completed ? 'completed' : 'active'}">
-                    <div style="font-size: 24px;">${level.icon}</div>
-                    <div style="font-size: 12px; margin-top: 5px;">${level.name}</div>
-                    <div style="font-size: 18px; margin-top: 5px;">${level.completed ? '✓' : '•'}</div>
-                </div>
-            `).join('');
-            
-            const featuresContainer = document.getElementById('securityFeatures');
-            const features = [
-                { icon: '🔐', label: 'رمزنگاری داده‌ها', value: 'AES-256' },
-                { icon: '📱', label: 'MFA (احراز هویت چند مرحله‌ای)', value: 'فعال' },
-                { icon: '🔑', label: 'مدیریت رمز عبور', value: 'SHA-512' },
-                { icon: '⏱️', label: 'قفل خودکار حساب', value: '۳۰ دقیقه' },
-                { icon: '📊', label: 'گزارش دسترسی', value: 'فعال' }
-            ];
-            
-            featuresContainer.innerHTML = features.map(f => `
-                <div class="security-badge">
-                    <div class="icon">${f.icon}</div>
-                    <div>
-                        <div class="label">${f.label}</div>
-                        <div class="value">${f.value}</div>
-                    </div>
-                </div>
-            `).join('');
-            
-            const reportContainer = document.getElementById('securityReport');
-            reportContainer.innerHTML = `
-                <div class="indicator-card">
-                    <div class="indicator-label">سطح امنیت</div>
-                    <div class="indicator-value positive">عالی</div>
-                    <div class="risk-meter" style="margin-top: 10px;">
-                        <div class="risk-fill risk-low" style="width: 90%"></div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // Start assessment
-        function startAssessment() {
-            alert(lang === 'fa' ? 'آزمون روانشناسی مالی شروع شد!' : 'Financial psychology assessment started!');
-            loadAssessmentResults();
-        }
-
-        // Load assessment results
-        function loadAssessmentResults() {
-            const results = {
-                overall_score: 65,
-                risk_tolerance: 55,
-                emotional_stability: 60,
-                social_influence: 45,
-                behavioral_biases: ['disposition_effect', 'anchoring', 'overconfident'],
-                readiness: 62,
-                warnings: ['حساسیت به زیان‌ها', 'انحنا به قیمت‌های گذشته', 'اعتماد بیش از حد'],
-                recommendations: ['سبد متعادل', 'استفاده از تحلیل تکنیکال', 'بررسی ماهانه']
-            };
-            
-            document.getElementById('assessmentResults').style.display = 'block';
-            document.getElementById('overallScore').textContent = results.overall_score;
-            
-            const categories = [
-                { name: 'تحمل ریسک', score: results.risk_tolerance, color: '#81c784' },
-                { name: 'پایداری عاطفی', score: results.emotional_stability, color: '#4fc3f7' },
-                { name: 'تأثیر اجتماعی', score: results.social_influence, color: '#ffca28' },
-                { name: 'آمادگی سرمایه‌گذاری', score: results.readiness, color: '#81c784' }
-            ];
-            
-            document.getElementById('categoryScores').innerHTML = categories.map(c => `
-                <div class="psych-category">
-                    <div class="label">${c.name}</div>
-                    <div class="bar">
-                        <div class="bar-fill" style="width: ${c.score}%; background: ${c.color}"></div>
-                    </div>
-                    <div class="score">${c.score}</div>
-                </div>
-            `).join('');
-            
-            document.getElementById('warnings').innerHTML = results.warnings.map(w => `
-                <div class="warning-item">⚠️ ${w}</div>
-            `).join('');
-            
-            document.getElementById('recommendations').innerHTML = results.recommendations.map(r => `
-                <div class="recommendation-item">✅ ${r}</div>
-            `).join('');
-            
-            document.getElementById('behavioralBiases').innerHTML = results.behavioral_biases.map(b => `
-                <span class="bias-tag">${b.replace('_', ' ').toUpperCase()}</span>
-            `).join('');
-        }
-
-        // Add journal entry
-        function addJournalEntry(entry) {
-            journalEntries.push(entry);
-            loadJournal();
-        }
-
-        // Load journal
-        function loadJournal() {
-            const tbody = document.getElementById('journalBody');
-            tbody.innerHTML = journalEntries.map(e => `
-                <tr>
-                    <td>${e.date}</td>
-                    <td>${e.asset}</td>
-                    <td class="${e.type === 'buy' ? 'positive' : 'negative'}">${e.type}</td>
-                    <td>$${e.price.toLocaleString()}</td>
-                    <td>${e.amount}</td>
-                    <td class="${e.profit >= 0 ? 'positive' : 'negative'}">${e.profit >= 0 ? '+' : ''}${e.profit.toFixed(2)}</td>
-                    <td>${e.reason}</td>
-                </tr>
-            `).join('');
-        }
-
-        // Export journal
-        function exportJournal() {
-            alert(lang === 'fa' ? 'خروجی اکسل آماده شد!' : 'Excel export ready!');
-        }
-
-        // Run backtest
-        function runBacktest() {
-            const finalValue = 10000 * (1 + (Math.random() - 0.3) * 0.3);
-            const profit = finalValue - 10000;
-            const profitPercent = (profit / 10000) * 100;
-            
-            document.getElementById('finalValue').textContent = '$' + finalValue.toFixed(2);
-            document.getElementById('profitValue').textContent = (profit >= 0 ? '+' : '') + profit.toFixed(2) + ' (' + profitPercent.toFixed(2) + '%)';
-            document.getElementById('profitValue').className = 'backtest-value ' + (profit >= 0 ? 'positive' : 'negative');
-            document.getElementById('monthlyReturn').textContent = (profitPercent / 12).toFixed(2) + '%';
-            document.getElementById('maxDrawdown').textContent = (Math.random() * 10).toFixed(2) + '%';
-            document.getElementById('profitLossRatio').textContent = (Math.random() * 2 + 1).toFixed(2);
-        }
-
-        // Add alert
-        function addAlert(type) {
-            const price = parseFloat(prompt(lang === 'fa' ? 'قیمت هشدار:' : 'Alert price:'));
-            if (price) {
-                alerts.push({ symbol: selectedAsset, price, type, active: true });
-                loadAlerts();
-            }
-        }
-
-        // Load alerts
-        function loadAlerts() {
-            const container = document.getElementById('alertsList');
-            if (alerts.length === 0) {
-                container.innerHTML = '<div style="text-align: center; color: #90a4ae; padding: 20px;">' + (lang === 'fa' ? 'هشداری ثبت نشده' : 'No alerts set') + '</div>';
-                return;
-            }
-            
-            container.innerHTML = alerts.map((a, i) => `
-                <div class="alert-item">
-                    <div>
-                        <strong>${a.symbol}</strong>
-                        <span class="signal ${a.type === 'above' ? 'signal-bullish' : 'signal-bearish'}">${a.type}</span>
-                    </div>
-                    <div>
-                        <span>$${a.price.toLocaleString()}</span>
-                        <button class="btn" style="padding: 5px 10px; font-size: 12px; background: #e57373;" onclick="removeAlert(${i})">✕</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function removeAlert(index) {
-            alerts.splice(index, 1);
-            loadAlerts();
-        }
-
-        // Load comparison
-        function loadComparison() {
-            const tbody = document.getElementById('comparisonBody');
-            const features = [
-                { name: 'تحلیل تکنیکال پیشرفته', aurora: '✓', vanguard: '✗', blackrock: '✗', addepar: '✗', morningstar: '✗', robinhood: '✗' },
-                { name: 'تحلیل فاندامنتال', aurora: '✓', vanguard: '✓', blackrock: '✓', addepar: '✓', morningstar: '✓', robinhood: '✗' },
-                { name: 'تحلیل اخبار', aurora: '✓', vanguard: '✗', blackrock: '✓', addepar: '✓', morningstar: '✓', robinhood: '✗' },
-                { name: 'اسمارت مانی', aurora: '✓', vanguard: '✗', blackrock: '✗', addepar: '✗', morningstar: '✗', robinhood: '✗' },
-                { name: 'فیوناتچی', aurora: '✓', vanguard: '✗', blackrock: '✗', addepar: '✗', morningstar: '✗', robinhood: '✗' },
-                { name: 'پرایس اکشن', aurora: '✓', vanguard: '✗', blackrock: '✗', addepar: '✗', morningstar: '✗', robinhood: '✗' },
-                { name: 'پورتفوی هوشمند', aurora: '✓', vanguard: '✓', blackrock: '✓', addepar: '✓', morningstar: '✗', robinhood: '✗' },
-                { name: 'بک‌تستینگ', aurora: '✓', vanguard: '✗', blackrock: '✓', addepar: '✗', morningstar: '✗', robinhood: '✗' },
-                { name: 'هشدارهای قیمت', aurora: '✓', vanguard: '✓', blackrock: '✓', addepar: '✓', morningstar: '✗', robinhood: '✓' },
-                { name: 'ژورنال معاملاتی', aurora: '✓', vanguard: '✗', blackrock: '✓', addepar: '✓', morningstar: '✗', robinhood: '✗' },
-                { name: 'پشتیبانی ۱۱ زبان', aurora: '✓', vanguard: '✗', blackrock: '✗', addepar: '✗', morningstar: '✗', robinhood: '✗' },
-                { name: 'مدیریت ریسک', aurora: '✓', vanguard: '✓', blackrock: '✓', addepar: '✓', morningstar: '✗', robinhood: '✗' },
-                { name: 'احراز هویت (KYC)', aurora: '✓', vanguard: '✓', blackrock: '✓', addepar: '✓', morningstar: '✗', robinhood: '✗' },
-                { name: 'آزمون روانشناسی مالی', aurora: '✓', vanguard: '✗', blackrock: '✗', addepar: '✗', morningstar: '✗', robinhood: '✗' },
-                { name: 'امنیت داده‌ها', aurora: '✓', vanguard: '✓', blackrock: '✓', addepar: '✓', morningstar: '✗', robinhood: '✗' }
-            ];
-            
-            tbody.innerHTML = features.map(f => `
-                <tr>
-                    <td style="text-align: right; font-weight: bold;">${f.name}</td>
-                    <td class="${f.aurora === '✓' ? 'check' : 'cross'}">${f.aurora}</td>
-                    <td class="${f.vanguard === '✓' ? 'check' : 'cross'}">${f.vanguard}</td>
-                    <td class="${f.blackrock === '✓' ? 'check' : 'cross'}">${f.blackrock}</td>
-                    <td class="${f.addepar === '✓' ? 'check' : 'cross'}">${f.addepar}</td>
-                    <td class="${f.morningstar === '✓' ? 'check' : 'cross'}">${f.morningstar}</td>
-                    <td class="${f.robinhood === '✓' ? 'check' : 'cross'}">${f.robinhood}</td>
-                </tr>
-            `).join('');
-        }
-
-        // Load initial data
-        loadPortfolio();
+        // Redraw chart on resize
+        window.addEventListener('resize', drawChart);
     </script>
 </body>
 </html>
