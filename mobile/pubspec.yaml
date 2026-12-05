@@ -1,5 +1,5 @@
-name: aurora_capital_mobile
-description: AURORA Capital - Trading Platform Mobile App
+name: aurora_capital
+description: AURORA Capital Mobile App
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,10 +9,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  cupertino_icons: ^1.0.2
+  http: ^1.1.0
+  intl: ^0.19.0
+  flutter_svg: ^2.0.7
+  fl_chart: ^0.66.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true

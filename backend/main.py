@@ -16,6 +16,7 @@ from auth import auth_manager
 from user_management import user_management
 from ai_predictions import ai_prediction_engine
 from risk_management import risk_management_engine
+from enterprise_features import enterprise_features
 
 app = FastAPI(title="AURORA Capital API", version="2.2.0")
 
@@ -421,3 +422,38 @@ async def portfolio_risk():
 async def check_correlation():
     """Check symbol correlation"""
     return risk_management_engine.check_correlation(["BTC", "ETH", "AAPL"])
+# ==================== ENTERPRISE FEATURES ====================
+
+@app.post("/api/enterprise/account/create")
+async def create_enterprise_account(company_name: str, contact_person: str, 
+                                    email: str, phone: str, kyc_level: str = "Level 4"):
+    """Create enterprise account with full KYC"""
+    return enterprise_features.create_enterprise_account(
+        company_name, contact_person, email, phone, kyc_level
+    )
+
+@app.post("/api/enterprise/account/verify/{account_id}")
+async def verify_enterprise_account(account_id: str):
+    """Verify enterprise account"""
+    return enterprise_features.verify_account(account_id)
+
+@app.get("/api/enterprise/dashboard/{account_id}")
+async def get_enterprise_dashboard(account_id: str):
+    """Get enterprise dashboard data"""
+    return enterprise_features.get_dashboard_data(account_id)
+
+@app.post("/api/enterprise/report/generate")
+async def generate_enterprise_report(report_type: str, account_id: str, 
+                                      period: str = "monthly"):
+    """Generate enterprise report"""
+    return enterprise_features.generate_report(report_type, account_id, period)
+
+@app.get("/api/enterprise/audit/{account_id}")
+async def get_audit_logs(account_id: str, limit: int = 50):
+    """Get audit logs for enterprise account"""
+    return enterprise_features.get_audit_logs(account_id, limit)
+
+@app.get("/api/enterprise/stats")
+async def get_enterprise_stats():
+    """Get enterprise API stats"""
+    return enterprise_features.get_api_stats()
