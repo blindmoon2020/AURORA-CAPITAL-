@@ -12,8 +12,9 @@ from fundamental_analysis import analyze_fundamentals
 from portfolio_engine import PortfolioEngine
 from indicators import calculate_all_indicators
 from websocket_alerts import alert_system
+from auth import auth_manager
 
-app = FastAPI(title="AURORA Capital API", version="2.0.0")
+app = FastAPI(title="AURORA Capital API", version="2.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -220,6 +221,34 @@ async def check_alert(symbol: str):
     current_price = data['close'].iloc[-1]
     await alert_system.check_alerts(symbol, current_price)
     return {'status': 'checked', 'current_price': round(current_price, 2)}
+
+# ============ AUTHENTICATION ============
+
+@app.post("/api/register")
+async def register(email: str, password: str, full_name: str = ""):
+    """Register new user"""
+    return auth_manager.register(email, password, full_name)
+
+@app.post("/api/login")
+async def login(email: str, password: str):
+    """Login user"""
+    return auth_manager.login(email, password)
+
+@app.get("/api/user/me")
+async def get_me(token: str):
+    """Get current user from token"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    return user.to_dict()
+
+@app.post("/api/user/preferences")
+async def update_preferences(token: str, preferences: Dict[str, Any]):
+    """Update user preferences"""
+    user = auth_manager.get_current_user(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    return auth_manager.update_preferences(user.user_id, preferences)
 
 # ============ HEALTH CHECK ============
 
